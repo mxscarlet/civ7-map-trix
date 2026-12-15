@@ -20,9 +20,10 @@ Controls.loadStyle("fs://game/bz-map-trix/ui/mini-map/bz-panel-mini-map.css");
 const LENS_CATALOG_OBJECT_NAME = "tracked-lens";
 
 const BZ_EXTRA_LAYERS = {
-    "fxs-discovery-lens": [ "bz-fortification-layer", "bz-route-layer", ],
-    "fxs-settler-lens": [ "bz-city-borders-layer", ],
-    "fxs-trade-lens": [ "bz-city-borders-layer", ],
+    "fxs-discovery-lens": ["bz-fortification-layer", "bz-route-layer"],
+    "fxs-settler-lens": ["bz-city-borders-layer"],
+    "fxs-trade-lens": ["bz-city-borders-layer"],
+    "dmt-map-tack-lens": ["bz-wonder-layer"],
 };
 const FXS_USER_CONFIG_LENSES = [
     "fxs-continent-lens",
