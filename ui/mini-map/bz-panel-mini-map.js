@@ -94,14 +94,6 @@ LMproto.writeTrackedLayer = function(layerID, enable) {
     // TRIX: record lens type for non-default lenses
     const id = this.bzLayerID(layerID);  // encode lens type in ID
     LM_writeTrackedLayer.call(this, id, enable);
-    // TRIX: reconcile border layers
-    if (layerID == "bzShowMapCityBorders") {
-        const id = this.bzLayerID("bzShowMapCultureBorders");
-        LM_writeTrackedLayer.call(this, id, !enable);
-    } else if (layerID == "bzShowMapCultureBorders") {
-        const id = this.bzLayerID("bzShowMapCityBorders");
-        LM_writeTrackedLayer.call(this, id, false);
-    }
 }
 // patch LensManager.getActiveLayers
 const _LM_getActiveLayers = LMproto.getActiveLayers;
@@ -168,19 +160,25 @@ for (const [lensType, lens] of LensManager.lenses.entries()) {
     // add extra default layers
     const extra = new Set(BZ_EXTRA_LAYERS[lensType] ?? []);
     for (const layerType of extra) active.add(layerType);
-    // swap in modded borders
-    if (active.has("bz-city-borders-layer")) {
-        // already configured
-    } else if (active.has("fxs-city-borders-layer")) {
-        active.add("bz-city-borders-layer");
-    } else if (active.has("fxs-culture-borders-layer")) {
+    // replace vanilla borders
+    if (active.has("fxs-culture-borders-layer") || active.has("fxs-city-borders-layer")) {
         active.add("bz-culture-borders-layer");
-    } else if (active.has("fxs-discovery-layer")) {
-        active.add("bz-discovery-layer");
+        active.add("bz-city-borders-layer");
+        active.delete("fxs-culture-borders-layer");
+        active.delete("fxs-city-borders-layer");
     }
-    active.delete("fxs-city-borders-layer");
-    active.delete("fxs-culture-borders-layer");
     active.delete("fxs-discovery-layer");
+    // add city borders layer to every lens with culture borders
+    if (active.has("bz-culture-borders-layer")) {
+        active.add("bz-city-borders-layer");
+    } else if (allowed.has("bz-culture-borders-layer")) {
+        allowed.add("bz-city-borders-layer");
+    }
+    // replace vanilla discovery layer with modded version
+    if (active.has("fxs-discovery-layer")) {
+        active.add("bz-discovery-layer");
+        active.delete("fxs-discovery-layer");
+    }
     // add discovery layer to every lens that allows Resources
     if (active.has("fxs-resource-layer") || allowed.has("fxs-resource-layer")) {
         active.add("bz-discovery-layer");
@@ -412,6 +410,10 @@ class bzPanelMiniMap {
     onLayerHotkey(hotkey) {
         if (hotkey.detail.name == "toggle-fxs-conquest-layer") {
             LensManager.toggleLayer("fxs-conquest-layer");
+        } else if (hotkey.detail.name == "toggle-bz-culture-borders-layer") {
+            LensManager.toggleLayer("bz-culture-borders-layer");
+        } else if (hotkey.detail.name == "toggle-bz-city-borders-layer") {
+            LensManager.toggleLayer("bz-city-borders-layer");
         }
     }
 }

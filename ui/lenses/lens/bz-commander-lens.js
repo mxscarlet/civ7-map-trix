@@ -4,6 +4,7 @@ class bzCommanderLens {
         "fxs-operation-target-layer",
         "bz-discovery-layer",
         "bz-culture-borders-layer",
+        "bz-city-borders-layer",
         "bz-fortification-layer",
         "bz-route-layer",
         "bz-terrain-layer",
