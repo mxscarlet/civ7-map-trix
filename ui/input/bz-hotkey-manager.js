@@ -73,8 +73,8 @@ HotkeyManager.handleInput = function(...args) {
             case "toggle-fxs-trade-lens":
             case "toggle-fxs-general-appeal-lens":
             case "toggle-fxs-discovery-lens":
-            case "toggle-bz-religion-lens":
-            case "toggle-bz-commander-lens": {
+            case "toggle-bz-commander-lens":
+            case "toggle-bz-religion-lens": {
                 // activate the lens, if it isn't already active
                 const lens = name.substr("toggle-".length);
                 if (LensManager.getActiveLens() != lens) {
@@ -91,15 +91,15 @@ HotkeyManager.handleInput = function(...args) {
                 LensManager.setActiveLens(lens);
                 return InputHandlerState.Handled;
             }
+            case "toggle-fxs-conquest-layer":
+            case "toggle-bz-discovery-layer":
             case "toggle-bz-culture-borders-layer":
             case "toggle-bz-city-borders-layer":
-            case "toggle-bz-discovery-layer":
             case "toggle-bz-fortification-layer":
             case "toggle-bz-religion-layer":
             case "toggle-bz-route-layer":
             case "toggle-bz-terrain-layer":
             case "toggle-bz-wonder-layer":
-            case "toggle-fxs-conquest-layer":
                 this.sendLayerHotkeyEvent(name);
                 return InputHandlerState.Handled;
         }

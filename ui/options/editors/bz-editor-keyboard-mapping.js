@@ -11,17 +11,17 @@ const BZ_KEYS_TO_ADD = [
     "toggle-fxs-trade-lens",
     "toggle-fxs-general-appeal-lens",
     "toggle-fxs-discovery-lens",
-    "toggle-bz-religion-lens",
     "toggle-bz-commander-lens",
+    "toggle-bz-religion-lens",
+    "toggle-fxs-conquest-layer",
+    "toggle-bz-discovery-layer",
     "toggle-bz-culture-borders-layer",
     "toggle-bz-city-borders-layer",
-    "toggle-bz-discovery-layer",
     "toggle-bz-fortification-layer",
     "toggle-bz-religion-layer",
     "toggle-bz-route-layer",
     "toggle-bz-terrain-layer",
     "toggle-bz-wonder-layer",
-    "toggle-fxs-conquest-layer",
 ];
 class bzEditorKeyboardMapping {
     static c = null;
