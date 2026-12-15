@@ -374,6 +374,9 @@ class bzPanelMiniMap {
             return;
         }
         switch (inputEvent.detail.name) {
+            case "mousebutton-right":
+                if (UI.Player.getHeadSelectedUnit()) break;
+                // fall through
             case "keyboard-escape":
                 if (this.component.chatPanelState) {
                     this.component.toggleChatPanel();
