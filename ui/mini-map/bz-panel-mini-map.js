@@ -375,9 +375,12 @@ class bzPanelMiniMap {
         }
         switch (inputEvent.detail.name) {
             case "mousebutton-right":
+                // right-click to close (unless a unit is selected)
                 if (UI.Player.getHeadSelectedUnit()) break;
                 // fall through
             case "keyboard-escape":
+                // escape to close
+                // (vanilla panel does this for "cancel" & "sys-menu")
                 if (this.component.chatPanelState) {
                     this.component.toggleChatPanel();
                 }
@@ -387,6 +390,7 @@ class bzPanelMiniMap {
                 // fall through
             case "cancel":
             case "sys-menu":
+                // also close the active subpanel
                 if (this.component.activeSubpanel) {
                     this.togglePanel();
                 }
