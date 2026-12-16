@@ -5,7 +5,7 @@
         <Name>LOC_MOD_BZ_MAP_TRIX_NAME</Name>
         <Version>4.4.0</Version>
         <Description>LOC_MOD_BZ_MAP_TRIX_DESCRIPTION</Description>
-        <Authors>beezany</Authors>
+        <Authors>mxscarlet</Authors>
         <URL>https://forums.civfanatics.com/resources/map-trix.31950/</URL>
         <Package>Mod</Package>
         <AffectsSavedGames>0</AffectsSavedGames>
@@ -74,6 +74,7 @@
                     <Item>ui/interface-modes/bz-interface-modes.js</Item>
                     <Item>ui/lenses/layer/bz-city-borders-layer.js</Item>
                     <Item>ui/lenses/layer/bz-culture-borders-layer.js</Item>
+                    <Item>ui/lenses/layer/bz-connection-layer.js</Item>
                     <Item>ui/lenses/layer/bz-discovery-layer.js</Item>
                     <Item>ui/lenses/layer/bz-fortification-layer.js</Item>
                     <Item>ui/lenses/layer/bz-religion-layer.js</Item>
