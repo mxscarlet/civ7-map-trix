@@ -2,6 +2,7 @@ import { IsControllerActive } from '/core/ui-next/services/input.js';
 import { Focus } from '/core/ui/input/focus-support.js';
 import { AnchorType } from '/core/ui/panel-support.js';
 import Databind from '/core/ui/utilities/utilities-core-databinding.js';
+import LensManager from '/core/ui/lenses/lens-manager.js';
 import { MinimapSubpanel, SubpanelCloseEventName } from '/base-standard/ui/mini-map/minimap-support.js';
 import { NarrativePopupManager } from '/base-standard/ui/narrative-event/narrative-popup-manager.js';
 // production tooltip support
@@ -174,6 +175,8 @@ class bzWonderListPanel extends MinimapSubpanel {
         this.disposeTooltips.forEach((dispose) => dispose());
         this.disposeTooltips = [];
         this.update();
+        // show the Wonders layer while the panel is open
+        LensManager.toggleLayer("bz-wonder-list-layer", { force: true });
     }
     onDetach() {
         super.onDetach();
@@ -192,6 +195,8 @@ class bzWonderListPanel extends MinimapSubpanel {
     }
     close() {
         super.close();
+        // hide the Wonders layer before the panel closes
+        LensManager.toggleLayer("bz-wonder-list-layer", { force: false });
     }
     activateWonder(event) {
         if (event.target instanceof HTMLElement) {

@@ -79,19 +79,23 @@ Controls.decorate("plot-icons-root", (val) => new bzPlotIconsRoot(val));
 // layer definition for bz-wonder-layer
 class bzWonderLensLayer {
     onLayerHotkeyListener = this.onLayerHotkey.bind(this);
-    visible = false;
+    lensVisible = false;  // layer enabled in Lens Toggles
+    listVisible = false;  // Wonder List panel open
     initLayer() {
         engine.on("ConstructibleAddedToMap", this.onPlotChange, this);
         engine.on("ConstructibleRemovedFromMap", this.onPlotChange, this);
         window.addEventListener("layer-hotkey", this.onLayerHotkeyListener);
     }
-    applyLayer() {
-        this.visible = true;
+    get isVisible() {
+        return this.lensVisible || this.listVisible;
+    }
+    applyLayer(toggle=true) {
+        this.lensVisible ||= toggle;
         this.updateMap();
     }
-    removeLayer() {
-        this.visible = false;
-        PlotIconsManager.removePlotIcons("bz-plot-icon-wonders");
+    removeLayer(toggle=true) {
+        this.lensVisible &&= !toggle;
+        if (!this.isVisible) PlotIconsManager.removePlotIcons("bz-plot-icon-wonders");
     }
     showInMinimap = {
         labelKey: "LOC_UI_PRODUCTION_WONDERS",
@@ -152,12 +156,39 @@ class bzWonderLensLayer {
         updatePlotIcon(null);
     }
     onPlotChange(data) {
-        if (this.visible) this.updatePlot(data.location);
+        if (this.isVisible) this.updatePlot(data.location);
     }
     onLayerHotkey(hotkey) {
         if (hotkey.detail.name == "toggle-bz-wonder-layer") {
-            LensManager.toggleLayer("bz-wonder-layer");
+            if (this.listVisible) {
+                LensManager.toggleLayer("bz-wonder-list-layer", { force: false });
+                if (this.lensVisible) {
+                    LensManager.toggleLayer("bz-wonder-layer", { force: false });
+                }
+            } else {
+                LensManager.toggleLayer("bz-wonder-layer");
+            }
         }
     }
 }
-LensManager.registerLensLayer("bz-wonder-layer", new bzWonderLensLayer());
+const bzWonderLayer = new bzWonderLensLayer();
+LensManager.registerLensLayer("bz-wonder-layer", bzWonderLayer);
+
+class bzWonderListLensLayer {
+    constructor(wonderLayer) {
+        this.wonderLayer = wonderLayer;
+    }
+    initLayer() {
+        this.wonderLayer.listVisible = false;
+    }
+    applyLayer() {
+        this.wonderLayer.listVisible = true;
+        this.wonderLayer.applyLayer(false);
+    }
+    removeLayer() {
+        this.wonderLayer.listVisible = false;
+        this.wonderLayer.removeLayer(false);
+    }
+}
+const bzWonderListLayer = new bzWonderListLensLayer(bzWonderLayer);
+LensManager.registerLensLayer("bz-wonder-list-layer", bzWonderListLayer);
