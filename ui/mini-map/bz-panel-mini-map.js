@@ -48,7 +48,7 @@ defineLegacyComponent("panel-general-appeal-legend", {
 
 // enable user configuration for vanilla lenses
 for (const lensType of FXS_USER_CONFIG_LENSES) {
-    const lens = LensManager.lenses.get(lensType)
+    const lens = LensManager.lenses.get(lensType);
     lens.blendEnabledLayersOnTransition = false;
     lens.useUserConfig = true;
     delete lens.skipCachingEnabledLayers;
