@@ -1,0 +1,22 @@
+.bz-connection-banner__container {
+    transform: translateX(-50%) scale(1);
+}
+.bz-flags .bz-connection-banner__container {
+    /* bottom: 1.8888888889rem;  /* posted above */
+    top: -0.4444444444rem;  /* hanging below */
+}
+.bz-connection-banner__icon {
+    pointer-events: none;
+    background-image: url("blp:focus_hub");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+.bz-connection-banner__text {
+    line-height: 1;
+    padding: 0.1666666667rem;
+    border-radius: 0.4444444444rem;
+    border-radius: 50% / 0.1666666667rem;
+    background-color: #000a;
+    pointer-events: none;
+}

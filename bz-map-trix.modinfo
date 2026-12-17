@@ -56,9 +56,10 @@
                 <ImportFiles>
                     <Item>icons/bz-wonder-decoration.png</Item>
                     <Item>ui/bz-city-panel/panel-city-list.css</Item>
-                    <Item>ui/mini-map/bz-panel-mini-map.css</Item>
                     <Item>ui/bz-style/bz-panel-yield-banner.css</Item>
                     <Item>ui/bz-wonder-panel/panel-wonder-list.css</Item>
+                    <Item>ui/lenses/layer/bz-connection-layer.css</Item>
+                    <Item>ui/mini-map/bz-panel-mini-map.css</Item>
                     <Item>ui-next/screens/unit-list/unit-list-model.js</Item>
                     <Item>ui-next/screens/unit-list/unit-list.css</Item>
                     <Item>ui-next/screens/unit-list/unit-list.js</Item>
