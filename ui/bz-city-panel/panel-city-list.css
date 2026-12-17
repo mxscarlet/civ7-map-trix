@@ -61,6 +61,10 @@
   background-color: #99090099;
   border-radius: 1em;
 }
+.bz-city-connection-count {
+  /* background-color: #afb7cf55; */
+  border-radius: 1em;
+}
 .bz-city-list-entry .bz-city-list-bg {
   border-radius: 1rem;
   background-color: #333640;
@@ -101,7 +105,9 @@
 .bz-city-list-entry.bz-city-has-unrest .bz-city-list-queue,
 .bz-city-list-entry.bz-city-is-razing .bz-city-list-queue,
 .bz-city-list-entry.bz-city-has-unrest .bz-city-list-focus,
-.bz-city-list-entry.bz-city-is-razing .bz-city-list-focus {
+.bz-city-list-entry.bz-city-is-razing .bz-city-list-focus,
+.bz-city-list-entry.bz-city-has-unrest .bz-city-list-connections,
+.bz-city-list-entry.bz-city-is-razing .bz-city-list-connections {
   display: none;
 }
 .bz-city-list-entry.bz-city-has-unrest .bz-city-list-unrest,
@@ -109,10 +115,10 @@
   display: flex;
 }
 .bz-city-list-entry.bz-city-has-unrest .bz-city-list-unrest-icon {
-  background-image: url("icon_unrest");
+  background-image: url(blp:icon_unrest);
 }
 .bz-city-list-entry.bz-city-is-razing .bz-city-list-unrest-icon {
-  background-image: url("icon_razed");
+  background-image: url(blp:icon_razed);
 }
 .bz-city-list-entry:focus, .bz-city-list-entry:hover, .bz-city-list-entry.pressed {
   text-shadow: 0 0.0555555556rem 0.1111111111rem black;
@@ -123,6 +129,7 @@
 .bz-city-growth-turns .bz-icon,
 .bz-city-queue-turns .bz-icon,
 .bz-city-unrest-turns .bz-icon,
+.bz-city-connection-count .bz-icon,
 .bz-city-list-entry .bz-city-list-bg .bz-icon,
 .bz-city-list-entry:focus .bz-city-list-bg,
 .bz-city-list-entry:hover .bz-city-list-bg,
@@ -140,7 +147,21 @@
 .bz-city-list-entry.pressed .bz-city-queue-turns,
 .bz-city-list-entry:focus .bz-city-unrest-turns,
 .bz-city-list-entry:hover .bz-city-unrest-turns,
-.bz-city-list-entry.pressed .bz-city-unrest-turns {
+.bz-city-list-entry.pressed .bz-city-unrest-turns,
+.bz-city-list-entry:focus .bz-city-connection-count,
+.bz-city-list-entry:hover .bz-city-connection-count,
+.bz-city-list-entry.pressed .bz-city-connection-count {
   filter: drop-shadow(0 0.0555555556rem 0.0555555556rem black);
+}
+.bz-city-connection-count .bz-icon {
+  background-size: 90%;
+  filter: fxs-color-tint(#afb7cf) opacity(0.66)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry:focus .bz-city-connection-count .bz-icon,
+.bz-city-list-entry:hover .bz-city-connection-count .bz-icon,
+.bz-city-list-entry.pressed .bz-city-connection-count .bz-icon {
+  filter: fxs-color-tint(#afb7cf) opacity(0.66)
+          drop-shadow(0 0.0555555556rem 0.0555555556rem black);
 }
 /* vim: set sw=2 et : */

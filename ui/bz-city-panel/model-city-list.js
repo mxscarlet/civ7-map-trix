@@ -111,11 +111,17 @@ class bzCityListModel {
         // city details
         const owner = city.owner;
         const localId = city.localId;
+        const name = city.name;
         const isCapital = city.isCapital;
         const isTown = city.isTown;
-        const name = city.name;
-        const location = city.location;
         const isDistantLands = city.isDistantLands;
+        const location = city.location;
+        const connections = (city.getConnectedCities() ?? [])
+            .map(id => Cities.get(id)).filter(c => c != null);
+        const connectionsTooltip = Locale.compose(
+            "LOC_UI_CITY_DETAILS_NUMBER_OF_CONNECTIONS",
+            city.name, connections.length
+        );
         const population = city.population;
         const hasDamage = Boolean(city.Constructibles.getIds().find(id => {
             const item = Constructibles.getByComponentID(id);
@@ -138,9 +144,10 @@ class bzCityListModel {
             "Yield_Cities";
         // compile entry
         const entry = {
-            city, id, owner, localId, icon, name, isCapital, isTown, isDistantLands,
-            hasDamage, hasUnrest, isRazing, unrestTurns, isGrowing,
-            location, population, growthTurns, religion, religionIcon,
+            city, id, owner, localId, icon, name, isCapital, isTown,
+            isDistantLands, location, connections, connectionsTooltip,
+            population, isGrowing, growthTurns, religion, religionIcon,
+            hasDamage, hasUnrest, isRazing, unrestTurns,
         };
         if (isTown) {
             // town focus
