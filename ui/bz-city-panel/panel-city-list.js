@@ -225,7 +225,7 @@ class bzCityListPanel extends MinimapSubpanel {
                 "bz-city-connection-count",
                 "entry.connections.length",
                 "blp:fi_trade_route_64",
-                "fxs-activatable",
+                // "fxs-activatable",
             );
             connections.classList.add("mx-1");
             Databind.tooltip(connections, "entry.connectionsTooltip");
