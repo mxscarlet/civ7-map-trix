@@ -83,6 +83,11 @@ class bzCityListModel {
             // sort homelands before distant lands
             if (a.isDistantLands && !b.isDistantLands) return +1;
             if (b.isDistantLands && !a.isDistantLands) return -1;
+            // sort unrest and razing last
+            if (a.isRazing && !b.isRazing) return +1;
+            if (b.isRazing && !a.isRazing) return -1;
+            if (a.hasUnrest && !b.hasUnrest) return +1;
+            if (b.hasUnrest && !a.hasUnrest) return -1;
             // group by localized name
             const aName = Locale.compose(a.name).toUpperCase();
             const bName = Locale.compose(b.name).toUpperCase();

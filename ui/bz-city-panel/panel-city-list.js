@@ -1,5 +1,6 @@
 import { IsControllerActive } from '/core/ui-next/services/input.js';
 import { Focus } from '/core/ui/input/focus-support.js';
+import LensManager from '/core/ui/lenses/lens-manager.js';
 import { AnchorType } from '/core/ui/panel-support.js';
 import TooltipManager from '/core/ui/tooltips/tooltip-manager.js';
 import Databind from '/core/ui/utilities/utilities-core-databinding.js';
@@ -20,6 +21,7 @@ class bzCityListPanel extends MinimapSubpanel {
       return IsControllerActive() ? InputContext.Shell : InputContext.World;
     };
     activateCityListener = this.activateCity.bind(this);
+    activateConnectionListener = this.activateConnection.bind(this);
     modelUpdateListener = this.onModelUpdate.bind(this);
     subpanelCloseListener = this.onSubpanelClose.bind(this);
     listContainer = document.createElement("fxs-scrollable");
@@ -131,8 +133,8 @@ class bzCityListPanel extends MinimapSubpanel {
             stats.classList.value =
                 "bz-city-list-stats flex flex-none justify-end items-center";
             entry.appendChild(stats);
-            function counter(style, turns, icon="blp:hud_turn-timer") {
-                const column = document.createElement("div");
+            function counter(style, turns, icon="blp:hud_turn-timer", tag="div") {
+                const column = document.createElement(tag);
                 column.classList.add("text-center");
                 column.style.width = "calc(1.2em + 1.6666666667rem)";  // two digits
                 const timer = document.createElement("div");
@@ -223,9 +225,12 @@ class bzCityListPanel extends MinimapSubpanel {
                 "bz-city-connection-count",
                 "entry.connections.length",
                 "blp:fi_trade_route_64",
+                "fxs-activatable",
             );
             connections.classList.add("mx-1");
             Databind.tooltip(connections, "entry.connectionsTooltip");
+            Databind.attribute(connections, "data-city-local-id", "entry.localId");
+            connections.addEventListener("action-activate", this.activateConnectionListener);
             conn.appendChild(connections);
             stats.appendChild(conn);
             // unrest and razing
@@ -282,6 +287,10 @@ class bzCityListPanel extends MinimapSubpanel {
             const city = bzCityList.cities.get(localId);
             Camera.lookAtPlot(city.location);
         }
+    }
+    activateConnection(event) {
+        LensManager.setActiveLens("fxs-continent-lens");
+        this.activateCity(event);
     }
     onModelUpdate() { }
 }
