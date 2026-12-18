@@ -134,10 +134,15 @@ class bzCityListModel {
             const info = GameInfo.Constructibles.lookup(item.type);
             return (!info.ExistingDistrictOnly);  // not a wall
         }));
-        const hasUnrest = Boolean(city.Happiness?.hasUnrest);
         const isRazing = city.isBeingRazed;
+        const hasUnrest = Boolean(city.Happiness?.hasUnrest);
         const unrestTurns = isRazing ? city.getTurnsUntilRazed :
             Math.max(0, city.Happiness?.turnsOfUnrest ?? 0);
+        const unrestTooltip = Locale.compose(
+            isRazing ?
+            "LOC_UI_CITY_CAPTURE_RAZED_DESC" : "LOC_CITY_BANNER_UNREST_TOOLTIP",
+            unrestTurns,
+        );
         const isGrowing = city.Growth.growthType == GrowthTypes.EXPAND;
         const growthTurns = isGrowing ? city.Growth.turnsUntilGrowth : -1;
         const religion = GameInfo.Religions.lookup(city.Religion?.majorityReligion ?? -1);
@@ -152,7 +157,7 @@ class bzCityListModel {
             city, id, owner, localId, icon, name, isCapital, isTown,
             isDistantLands, location, connections, connectionsTooltip,
             population, isGrowing, growthTurns, religion, religionIcon,
-            hasDamage, hasUnrest, isRazing, unrestTurns,
+            hasDamage, isRazing, hasUnrest, unrestTurns, unrestTooltip,
         };
         if (isTown) {
             // town focus

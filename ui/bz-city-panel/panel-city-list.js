@@ -1,6 +1,5 @@
 import { IsControllerActive } from '/core/ui-next/services/input.js';
 import { Focus } from '/core/ui/input/focus-support.js';
-import LensManager from '/core/ui/lenses/lens-manager.js';
 import { AnchorType } from '/core/ui/panel-support.js';
 import TooltipManager from '/core/ui/tooltips/tooltip-manager.js';
 import Databind from '/core/ui/utilities/utilities-core-databinding.js';
@@ -21,7 +20,6 @@ class bzCityListPanel extends MinimapSubpanel {
       return IsControllerActive() ? InputContext.Shell : InputContext.World;
     };
     activateCityListener = this.activateCity.bind(this);
-    activateConnectionListener = this.activateConnection.bind(this);
     modelUpdateListener = this.onModelUpdate.bind(this);
     subpanelCloseListener = this.onSubpanelClose.bind(this);
     listContainer = document.createElement("fxs-scrollable");
@@ -133,23 +131,22 @@ class bzCityListPanel extends MinimapSubpanel {
             stats.classList.value =
                 "bz-city-list-stats flex flex-none justify-end items-center";
             entry.appendChild(stats);
-            function counter(style, turns, icon="blp:hud_turn-timer", tag="div") {
+            function counter(style, turns, iconURL="blp:hud_turn-timer", tag="div") {
                 const column = document.createElement(tag);
                 column.classList.add("text-center");
                 column.style.width = "calc(1.2em + 1.6666666667rem)";  // two digits
-                const timer = document.createElement("div");
-                timer.classList.value = style;
-                timer.classList.add("flex", "items-center", "justify-center", "pl-1\\.5");
-                const timerTurns = document.createElement("div");
-                timerTurns.classList.value = "text-right";
-                timerTurns.style.width = "1.2em";  // two digits
-                Databind.value(timerTurns, turns);
-                timer.appendChild(timerTurns);
-                const timerClock = document.createElement("div");
-                timerClock.classList.value = "bz-icon size-6";
-                timerClock.style.backgroundImage = `url(${icon})`;
-                timer.appendChild(timerClock);
-                column.appendChild(timer);
+                column.classList.value = style;
+                column.classList.add("flex", "items-center", "justify-center", "pl-1\\.5");
+                const count = document.createElement("div");
+                count.classList.value = "text-right";
+                count.style.width = "1.2em";  // two digits
+                Databind.value(count, turns);
+                column.appendChild(count);
+                const icon = document.createElement("div");
+                icon.classList.value = "bz-icon size-6";
+                icon.style.backgroundImage = `url(${iconURL})`;
+                column.appendChild(icon);
+                column.appendChild(column);
                 stats.appendChild(column);
                 return column;
             }
@@ -225,12 +222,9 @@ class bzCityListPanel extends MinimapSubpanel {
                 "bz-city-connection-count",
                 "entry.connections.length",
                 "blp:fi_trade_route_64",
-                // "fxs-activatable",
             );
             connections.classList.add("mx-1");
             Databind.tooltip(connections, "entry.connectionsTooltip");
-            Databind.attribute(connections, "data-city-local-id", "entry.localId");
-            connections.addEventListener("action-activate", this.activateConnectionListener);
             conn.appendChild(connections);
             stats.appendChild(conn);
             // unrest and razing
@@ -243,6 +237,7 @@ class bzCityListPanel extends MinimapSubpanel {
             uslot.appendChild(unrestBG);
             const unrestIcon = document.createElement("div");
             unrestIcon.classList.value = "bz-city-list-unrest-icon bz-icon size-full";
+            Databind.tooltip(unrest, "entry.unrestTooltip");
             // Databind.bgImg(unrestIcon, "entry.unrestIcon");
             unrestBG.appendChild(unrestIcon);
             unrest.appendChild(uslot);
@@ -287,10 +282,6 @@ class bzCityListPanel extends MinimapSubpanel {
             const city = bzCityList.cities.get(localId);
             Camera.lookAtPlot(city.location);
         }
-    }
-    activateConnection(event) {
-        LensManager.setActiveLens("fxs-continent-lens");
-        this.activateCity(event);
     }
     onModelUpdate() { }
 }
