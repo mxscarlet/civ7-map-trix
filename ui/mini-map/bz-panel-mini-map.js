@@ -20,17 +20,14 @@ Controls.loadStyle("fs://game/bz-map-trix/ui/mini-map/bz-panel-mini-map.css");
 const LENS_CATALOG_OBJECT_NAME = "tracked-lens";
 
 const BZ_EXTRA_LAYERS = {
-    // "fxs-continent-lens": ["bz-connection-layer"],
     "fxs-discovery-lens": ["bz-fortification-layer", "bz-route-layer"],
-    "fxs-settler-lens": ["bz-city-borders-layer"],
-    "fxs-trade-lens": ["bz-city-borders-layer"],
     "dmt-map-tack-lens": ["bz-wonder-layer"],
 };
 const FXS_USER_CONFIG_LENSES = [
+    "fxs-settler-lens",
     "fxs-continent-lens",
     "fxs-discovery-lens",
     "fxs-general-appeal-lens",
-    "fxs-settler-lens",
 ];
 
 // fix Appeal lens input context
@@ -158,30 +155,30 @@ registerUnitLensSelector(selectReligionLens);
 for (const [lensType, lens] of LensManager.lenses.entries()) {
     const active = lens.activeLayers;
     const allowed = lens.allowedLayers;
+    const any = new Set([...active, ...allowed]);
     // add extra default layers
     const extra = new Set(BZ_EXTRA_LAYERS[lensType] ?? []);
     for (const layerType of extra) active.add(layerType);
-    // replace vanilla borders
-    if (active.has("fxs-culture-borders-layer") || active.has("fxs-city-borders-layer")) {
+    // replace vanilla layers with modded versions
+    if (active.has("fxs-culture-borders-layer") || any.has("fxs-city-borders-layer")) {
+        // empire and city borders active
         active.add("bz-culture-borders-layer");
         active.add("bz-city-borders-layer");
-        active.delete("fxs-culture-borders-layer");
-        active.delete("fxs-city-borders-layer");
-    }
-    active.delete("fxs-discovery-layer");
-    // add city borders layer to every lens with culture borders
-    if (active.has("bz-culture-borders-layer")) {
+    } else if (allowed.has("fxs-culture-borders-layer")) {
+        // empire borders allowed, city borders active
+        allowed.add("bz-culture-borders-layer");
         active.add("bz-city-borders-layer");
-    } else if (allowed.has("bz-culture-borders-layer")) {
-        allowed.add("bz-city-borders-layer");
     }
-    // replace vanilla discovery layer with modded version
-    if (active.has("fxs-discovery-layer")) {
-        active.add("bz-discovery-layer");
-        active.delete("fxs-discovery-layer");
-    }
-    // add discovery layer to every lens that allows Resources
-    if (active.has("fxs-resource-layer") || allowed.has("fxs-resource-layer")) {
+    if (any.has("fxs-discovery-layer")) active.add("bz-discovery-layer");
+    // remove the vanilla layers
+    active.delete("fxs-culture-borders-layer");
+    active.delete("fxs-city-borders-layer");
+    active.delete("fxs-discovery-layer");
+    allowed.delete("fxs-culture-borders-layer");
+    allowed.delete("fxs-city-borders-layer");
+    allowed.delete("fxs-discovery-layer");
+    // also add discovery layer to every lens that allows Resources
+    if (any.has("fxs-resource-layer")) {
         active.add("bz-discovery-layer");
     }
     // fix Hex Grid configurability (use "allowed" instead of "active")
