@@ -3,6 +3,7 @@ import { Focus } from '/core/ui/input/focus-support.js';
 import { AnchorType } from '/core/ui/panel-support.js';
 import TooltipManager from '/core/ui/tooltips/tooltip-manager.js';
 import Databind from '/core/ui/utilities/utilities-core-databinding.js';
+import LensManager from '/core/ui/lenses/lens-manager.js';
 import { MinimapSubpanel, SubpanelCloseEventName } from '/base-standard/ui/mini-map/minimap-support.js';
 import { NarrativePopupManager } from '/base-standard/ui/narrative-event/narrative-popup-manager.js';
 import { bzPanelMiniMap } from '/bz-map-trix/ui/mini-map/bz-panel-mini-map.js';
@@ -11,6 +12,12 @@ import { bzCityList } from '/bz-map-trix/ui/bz-city-panel/model-city-list.js';
 const BZ_CITY_TOOLTIP_STYLE = "bz-city-tooltip";
 
 const styles = "fs://game/bz-map-trix/ui/bz-city-panel/panel-city-list.css";
+
+// safely toggle a layer that might not be present
+function toggleLayer(layerType, options) {
+    if (!LensManager.layers.get(layerType)) return;
+    return LensManager.toggleLayer(layerType, options);
+}
 
 class bzCityListPanel extends MinimapSubpanel {
     static savedScrollPosition = 0;
@@ -257,6 +264,8 @@ class bzCityListPanel extends MinimapSubpanel {
         window.addEventListener(SubpanelCloseEventName, this.subpanelCloseListener);
         window.addEventListener("bz-model-city-list-update", this.modelUpdateListener);
         bzPanelMiniMap.toggleCooldownTimer = 250;
+        // show the Connections layer while the panel is open
+        toggleLayer("bz-city-list-layer", { force: true });
     }
     onDetach() {
         window.removeEventListener(SubpanelCloseEventName, this.subpanelCloseListener);
@@ -273,6 +282,8 @@ class bzCityListPanel extends MinimapSubpanel {
     }
     close() {
         super.close();
+        // hide the Connections layer before the panel closes
+        toggleLayer("bz-city-list-layer", { force: false });
     }
     activateCity(event) {
         if (event.target instanceof HTMLElement) {

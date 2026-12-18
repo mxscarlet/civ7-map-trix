@@ -171,10 +171,10 @@ class bzWonderLensLayer {
         }
     }
 }
-const bzWonderLayer = new bzWonderLensLayer();
-LensManager.registerLensLayer("bz-wonder-layer", bzWonderLayer);
+const wonderLayer = new bzWonderLensLayer();
+LensManager.registerLensLayer("bz-wonder-layer", wonderLayer);
 
-class bzWonderListLensLayer {
+class bzWonderListLayer {
     constructor(wonderLayer) {
         this.wonderLayer = wonderLayer;
     }
@@ -190,5 +190,5 @@ class bzWonderListLensLayer {
         this.wonderLayer.removeLayer(false);
     }
 }
-const bzWonderListLayer = new bzWonderListLensLayer(bzWonderLayer);
-LensManager.registerLensLayer("bz-wonder-list-layer", bzWonderListLayer);
+const wonderListLayer = new bzWonderListLayer(wonderLayer);
+LensManager.registerLensLayer("bz-wonder-list-layer", wonderListLayer);
