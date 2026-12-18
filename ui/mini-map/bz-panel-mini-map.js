@@ -304,6 +304,8 @@ class bzPanelMiniMap {
             this.miniMapMaxWidth < this.miniMapWidth ?
             this.miniMapMaxWidthPx : this.miniMapWidthPx;
         this.component.miniMapButtonRow.style.alignSelf = "flex-start";
+        // create new stacking context (fixes City List tooltips)
+        this.component.miniMapButtonRow.style.zIndex = 0;
         // set up panel containers
         const containerize = (el, width, height) => {
             if (!el) return;
