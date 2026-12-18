@@ -104,6 +104,7 @@ class bzCityListPanel extends MinimapSubpanel {
             Databind.attribute(entry, "data-city-local-id", "entry.localId");
             Databind.classToggle(entry, "bz-town-has-focus", "!!{{entry.focus}}");
             Databind.classToggle(entry, "bz-town-is-growing", "!!{{entry.isGrowing}}");
+            Databind.classToggle(entry, "bz-city-island", "!!{{entry.isIsland}}");
             Databind.classToggle(entry, "bz-city-pantheon", "!!{{entry.hasPantheon}}");
             Databind.classToggle(entry, "bz-city-religion", "!!{{entry.hasReligion}}");
             Databind.classToggle(entry, "bz-city-schism", "!!{{entry.hasSchism}}");
@@ -142,7 +143,7 @@ class bzCityListPanel extends MinimapSubpanel {
             stats.classList.value =
                 "bz-city-list-stats flex flex-none justify-end items-center";
             entry.appendChild(stats);
-            function counter(style, turns, iconURL="blp:hud_turn-timer", tag="div") {
+            function counter(style, turns, iconBinding, tag="div") {
                 const column = document.createElement(tag);
                 column.classList.add("text-center");
                 column.style.width = "calc(1.2em + 1.6666666667rem)";  // two digits
@@ -155,7 +156,11 @@ class bzCityListPanel extends MinimapSubpanel {
                 column.appendChild(count);
                 const icon = document.createElement("div");
                 icon.classList.value = "bz-icon size-6";
-                icon.style.backgroundImage = `url(${iconURL})`;
+                if (iconBinding) {
+                    Databind.bgImg(icon, iconBinding);
+                } else {
+                    icon.style.backgroundImage = "url(blp:hud_turn-timer)";
+                }
                 column.appendChild(icon);
                 column.appendChild(column);
                 stats.appendChild(column);
@@ -192,7 +197,6 @@ class bzCityListPanel extends MinimapSubpanel {
             qslot.classList.value = "bz-city-list-queue relative size-6 mx-1";
             const queueBG = document.createElement("div");
             queueBG.classList.value = "bz-city-list-bg absolute size-full";
-            Databind.classToggle(queueBG, "hidden", "!{{entry.queueIcon}}");
             qslot.appendChild(queueBG);
             const queueIcon = document.createElement("div");
             queueIcon.classList.value = "bz-city-list-queue-icon bz-icon size-full";
@@ -205,6 +209,8 @@ class bzCityListPanel extends MinimapSubpanel {
                 "entry.queueTurns",
             );
             queueTurns.classList.add("mx-1");
+            Databind.classToggle(queueBG, "invisible", "!{{entry.queueIcon}}");
+            Databind.classToggle(queueTurns, "hidden", "!{{entry.queueIcon}}");
             queue.appendChild(queueTurns);
             stats.appendChild(queue);
             // town focus
@@ -227,14 +233,15 @@ class bzCityListPanel extends MinimapSubpanel {
             stats.appendChild(focus);
             // connections
             const conn = document.createElement("div");
-            Databind.classToggle(conn, "hidden", "!{{entry.isTown}}");
+            Databind.classToggle(conn, "hidden", "!!{{entry.queueIcon}}");
             conn.classList.value = "bz-city-list-connections flex items-center";
             const connections = counter(
                 "bz-city-connection-count",
                 "entry.connections.length",
-                "blp:fi_trade_route_64",
+                "entry.connectionsIcon",
             );
             connections.classList.add("mx-1");
+            Databind.style(connections, "background-color", "entry.continent.rgbx");
             Databind.tooltip(connections, "entry.connectionsTooltip");
             conn.appendChild(connections);
             stats.appendChild(conn);

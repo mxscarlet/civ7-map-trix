@@ -1,10 +1,18 @@
 import { ComponentID } from '/core/ui/utilities/utilities-component-id.js';
 import UpdateGate from '/core/ui/utilities/utilities-update-gate.js';
+import { CONTINENT_COLORS } from '/base-standard/ui/lenses/layer/continent-layer.js';
+
+function srgbToHex(rgba) {
+  const { r, g, b, a } = rgba;
+  const hex = "#" + ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
+  return a != null && a != 255 ? hex + a.toString(16).padStart(2, "0") : hex;
+}
 
 class bzCityListModel {
     onCityUpdateListener = this.onCityUpdate.bind(this);
     onUpdate;
     updateGate = new UpdateGate(() => this.update());
+    _continents = new Map();
     _cities = new Map();
     _settlementList = [];
     _cityList = [];
@@ -50,6 +58,9 @@ class bzCityListModel {
     set updateCallback(callback) {
         this.onUpdate = callback;
     }
+    get continents() {
+        return this._continents;
+    }
     get cities() {
         return this._cities;
     }
@@ -63,6 +74,7 @@ class bzCityListModel {
         return this._townList;
     }
     update() {
+        this.updateContinents();
         this._cities = new Map();
         const player = Players.get(GameContext.localObserverID);
         if (player?.Cities == null) return;
@@ -70,6 +82,31 @@ class bzCityListModel {
             this.updateCity(id);
         }
         this.updateDisplay();
+    }
+    updateContinents() {
+        this._continents = new Map();
+        const types = new Set();
+        const width = GameplayMap.getGridWidth();
+        const height = GameplayMap.getGridHeight();
+        for (let x = 0; x < width; x++) {
+            for (let y = 0; y < height; y++) {
+                const loc = { x, y };
+                const type = GameplayMap.getContinentType(loc.x, loc.y);
+                if (type == -1) continue;
+                types.add(type);
+            }
+        }
+        for (const [index, type] of [...types].entries()) {
+            const info = GameInfo.Continents.lookup(type);
+            const name = Locale.compose(info.Description || "LOC_TERM_NONE");
+            const color = CONTINENT_COLORS[index] ?? 0x55ff00ff;
+            const srgb = Color.convertToSRGB(color);
+            const rgba = srgbToHex(srgb);
+            const rgbx = srgbToHex({ ...srgb, a: 0x55 });
+            const rgb = srgbToHex({ ...srgb, a: null });
+            const continent = { index, type, name, color, srgb, rgba, rgbx, rgb };
+            this._continents.set(type, continent);
+        }
     }
     updateDisplay() {
         this._settlementList = [...this._cities.values()];
@@ -88,10 +125,10 @@ class bzCityListModel {
             if (b.isRazing && !a.isRazing) return -1;
             if (a.hasUnrest && !b.hasUnrest) return +1;
             if (b.hasUnrest && !a.hasUnrest) return -1;
-            // group by localized name
+            // group by continent and localized name
             const aName = Locale.compose(a.name).toUpperCase();
             const bName = Locale.compose(b.name).toUpperCase();
-            return Locale.compare(aName, bName);
+            return a.continent.index - b.continent.index || Locale.compare(aName, bName);
         };
         this._settlementList.sort(citySort);
         // separate settlements into cities and towns
@@ -120,14 +157,30 @@ class bzCityListModel {
         const name = city.name;
         const isCapital = city.isCapital;
         const isTown = city.isTown;
-        const isDistantLands = city.isDistantLands;
         const location = city.location;
+        const isIsland = GameplayMap.isIsland(location.x, location.y);
+        const islandTooltip = isIsland ? Locale.compose("LOC_PLOT_TOOLTIP_ISLAND") : null;
+        const isDistantLands = city.isDistantLands;
+        const distantLandsTooltip = Locale.compose(
+            `LOC_PLOT_TOOLTIP_HEMISPHERE_${isDistantLands ? "WEST" : "EAST"}`
+        );
+        const continentType = GameplayMap.getContinentType(location.x, location.y);
+        const continent = this.continents.get(continentType);
+        const geoTooltip = [continent.name, islandTooltip, distantLandsTooltip]
+            .filter(s => s).join(Locale.compose(" {LOC_PLOT_DIVIDER_DOT} "));
         const connections = (city.getConnectedCities() ?? [])
             .map(id => Cities.get(id)).filter(c => c != null);
-        const connectionsTooltip = Locale.compose(
-            "LOC_UI_CITY_DETAILS_NUMBER_OF_CONNECTIONS",
-            city.name, connections.length
-        );
+        const connectionsIcon = isIsland ?
+            // "blp:fi_flag_treasurefleet_128_v2" :
+            "blp:unitflag_cog" :
+            "blp:focus_trade_flaticon";
+        const connectionsTooltip = [
+            geoTooltip,
+            Locale.compose(
+                "LOC_UI_CITY_DETAILS_NUMBER_OF_CONNECTIONS",
+                city.name, connections.length
+            ),
+        ].filter(s => s).join("[n]");
         const population = city.population;
         const hasDamage = Boolean(city.Constructibles.getIds().find(id => {
             const item = Constructibles.getByComponentID(id);
@@ -161,8 +214,8 @@ class bzCityListModel {
             "Yield_Cities";
         // compile entry
         const entry = {
-            city, id, owner, localId, icon, name, isCapital, isTown,
-            isDistantLands, location, connections, connectionsTooltip,
+            city, id, owner, localId, icon, name, isCapital, isTown, location, continent,
+            isIsland, isDistantLands, connections, connectionsIcon, connectionsTooltip,
             population, isGrowing, growthTurns, hasDamage,
             hasPantheon, pantheons, majorityReligion, urbanReligion, ruralReligion,
             isRazing, hasUnrest, unrestTurns, unrestTooltip,
@@ -174,7 +227,7 @@ class bzCityListModel {
             ).join("[n] [n]");
         } else if (majorityReligion) {
             const type = majorityReligion.ReligionType;
-            const player = Players .get(Game.Religion.getPlayerFromReligion(type));
+            const player = Players.get(Game.Religion.getPlayerFromReligion(type));
             if (player?.Religion) {
                 entry.religionTooltip = player.Religion.getReligionName();
                 entry.religionIcon = UI.getIcon(type, "RELIGION");

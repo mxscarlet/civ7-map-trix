@@ -75,7 +75,7 @@
 }
 .bz-city-list-entry.bz-city-pantheon .bz-religion.bz-icon {
   background-size: 1rem;
-  border: 0.1111111111rem solid #9da0a6;  /* var(--bz-color-accent-3); */
+  border: 0.1111111111rem solid #8d97a6;  /* var(--bz-color-primary-1); */
 }
 .bz-city-list-entry.bz-city-religion .bz-religion.bz-icon {
   background-size: 1.1111111111rem;
@@ -101,7 +101,7 @@
 }
 .bz-city-list-entry.bz-town-has-focus.bz-town-is-growing .bz-city-growth-turns,
 .bz-city-list-entry.bz-town-has-focus.bz-town-is-growing .bz-city-growth-turns *,
-.bz-city-list-entry [bz-qclass] .bz-city-queue-turns {
+.bz-city-list-entry [bz-qkind] .bz-city-queue-turns {
   opacity: 1;
 }
 .bz-city-list-entry.bz-town-has-focus.bz-town-is-growing .bz-city-list-focus-icon {
@@ -177,6 +177,9 @@
   background-size: 90%;
   filter: fxs-color-tint(#afb7cf) opacity(0.66)
           drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-island .bz-city-connection-count .bz-icon {
+  background-size: 90%;
 }
 .bz-city-list-entry:focus .bz-city-connection-count .bz-icon,
 .bz-city-list-entry:hover .bz-city-connection-count .bz-icon,
