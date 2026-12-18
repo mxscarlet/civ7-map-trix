@@ -106,6 +106,6 @@
         <Replace ActionId="toggle-bz-religion-layer" Index="0" GestureType="KBMouse" GestureData="KEY_SHIFT+KEY_R"/>
         <Replace ActionId="toggle-bz-route-layer" Index="0" GestureType="KBMouse" GestureData="KEY_SHIFT+KEY_X"/>
         <Replace ActionId="toggle-bz-terrain-layer" Index="0" GestureType="KBMouse" GestureData="KEY_SHIFT+KEY_T"/>
-        <Replace ActionId="toggle-bz-wonder-layer" Index="0" GestureType="KBMouse" GestureData="KEY_SHIFT+KEY_N"/>
+        <Replace ActionId="toggle-bz-wonder-layer" Index="0" GestureType="KBMouse" GestureData="KEY_SHIFT+KEY_E"/>
     </InputActionDefaultGestures>
 </Database>
