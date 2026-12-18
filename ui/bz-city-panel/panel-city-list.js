@@ -216,7 +216,8 @@ class bzCityListPanel extends MinimapSubpanel {
             // town focus
             const focus = document.createElement("div");
             Databind.classToggle(focus, "hidden", "!{{entry.isTown}}");
-            focus.classList.value = "bz-city-list-focus flex items-center";
+            Databind.attribute(focus, "bz-town-focus", "entry.focusType");
+            focus.classList.value = "bz-town-focus flex items-center";
             const fslot = document.createElement("div");
             fslot.classList.value = "relative size-6 mx-1";
             const focusBG = document.createElement("div");
@@ -224,8 +225,7 @@ class bzCityListPanel extends MinimapSubpanel {
             Databind.classToggle(focusBG, "hidden", "!{{entry.focusIcon}}");
             fslot.appendChild(focusBG);
             const focusIcon = document.createElement("div");
-            focusIcon.classList.value = "bz-city-list-focus-icon bz-icon size-full";
-            focusIcon.style.backgroundSize = "125%";
+            focusIcon.classList.value = "bz-town-focus-icon bz-icon size-full";
             Databind.bgImg(focusIcon, "entry.focusIcon");
             Databind.tooltip(focusIcon, "entry.focusTooltip");
             focusBG.appendChild(focusIcon);

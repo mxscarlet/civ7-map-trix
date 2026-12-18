@@ -98,6 +98,9 @@
                     <Item>ui-next/tooltips/plot-tooltip/bz-settlement-recommendation-content.js</Item>
                     <Item>ui-next/tooltips/plot-tooltip/bz-unit-flag.js</Item>
                 </UIScripts>
+                <UpdateIcons>
+                    <Item>icons/bz-project-icons.xml</Item>
+                </UpdateIcons>
                 <UpdateText>
                     <Item>text/en_us/InGameText.xml</Item>
                     <Item locale="de_DE">text/de_DE/InGameText.xml</Item>

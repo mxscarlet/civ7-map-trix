@@ -1,3 +1,74 @@
+.bz-city-list-panel {
+  /* town focus types */
+  --bz-color-growing-town-bg: #5db60c66;
+  --bz-color-growing-town: #5db60c;  /* sampled from PROJECT_GROWTH */
+  --bz-color-factory-town: #ffd535;  /* var(--bz-color-economic-fg) */
+  --bz-color-farming-town: #80b34d;  /* var(--bz-color-food-fg) */
+  --bz-color-fishing-town: #80b34d;  /* var(--bz-color-food-fg) */
+  --bz-color-fort-town: #c53731;  /* var(--bz-color-militaristic) L55 */
+  --bz-color-hub-town: #afb7cf;  /*var(--bz-color-diplomacy-fg) */
+  --bz-color-mining-town: #d64b30;  /* var(--bz-color-production) L60 */
+  --bz-color-religious-center: #c2c4cc;  /* var(--bz-color-accent-2) */
+  --bz-color-resort-town: #f5993d;  /* var(--bz-color-happiness-fg) */
+  --bz-color-trading-outpost: #f6ce55;  /* var(--bz-color-gold-fg) */
+  --bz-color-urban-center: #90aafa;  /* 270° L75 (science/culture average) */
+}
+.bz-city-list-entry .bz-town-focus .bz-city-list-bg {
+  border: 0.0555555556rem solid #4c5366;
+}
+.bz-city-list-entry.bz-town-is-growing .bz-town-focus[bz-town-focus] .bz-city-list-bg,
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_GROWTH"] .bz-city-list-bg {
+  background-color: var(--bz-color-growing-town-bg);
+  border-color: #5db60caa;
+}
+.bz-city-list-entry.bz-town-is-growing .bz-town-focus[bz-town-focus] .bz-icon,
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_GROWTH"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-growing-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_FACTORY"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-factory-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_FISHING"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-fishing-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_FORT"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-fort-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_GRANARY"] .bz-icon {
+  background-color: magenta
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+  filter: fxs-color-tint(var(--bz-color-farming-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_INN"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-hub-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_PRODUCTION"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-mining-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_RESORT"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-resort-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_TEMPLE"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-religious-center))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_TRADE"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-trading-outpost))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_URBAN_CENTER"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-urban-center))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+
 .bz-mini-map .bz-city-button .mini-map__lens-button__icon {
   background-position: center top;
   top: 0.3333333333rem;
@@ -66,7 +137,7 @@
   border-radius: 1em;
 }
 .bz-city-list-entry .bz-city-list-bg {
-  border-radius: 1rem;
+  border-radius: 50%;
   background-color: #333640;
 }
 .bz-city-list-entry .bz-religion.bz-icon {
@@ -88,9 +159,6 @@
 }
 .bz-city-list-entry.bz-city-schism .bz-religion.bz-icon {
   background-color: #46000e;  /* var(--bz-color-negative-bg) */
-}
-.bz-city-list-entry .bz-city-list-focus .bz-city-list-bg {
-  border: 0.0555555556rem solid #4c5366;
 }
 .bz-city-list-entry.bz-town-has-focus .bz-city-growth-turns {
   opacity: 0.333;
@@ -124,8 +192,8 @@
 }
 .bz-city-list-entry.bz-city-has-unrest .bz-city-list-queue,
 .bz-city-list-entry.bz-city-is-razing .bz-city-list-queue,
-.bz-city-list-entry.bz-city-has-unrest .bz-city-list-focus,
-.bz-city-list-entry.bz-city-is-razing .bz-city-list-focus,
+.bz-city-list-entry.bz-city-has-unrest .bz-town-focus,
+.bz-city-list-entry.bz-city-is-razing .bz-town-focus,
 .bz-city-list-entry.bz-city-has-unrest .bz-city-list-connections,
 .bz-city-list-entry.bz-city-is-razing .bz-city-list-connections {
   display: none;

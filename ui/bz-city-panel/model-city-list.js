@@ -2,6 +2,20 @@ import { ComponentID } from '/core/ui/utilities/utilities-component-id.js';
 import UpdateGate from '/core/ui/utilities/utilities-update-gate.js';
 import { CONTINENT_COLORS } from '/base-standard/ui/lenses/layer/continent-layer.js';
 
+const _bzTownFocusColors = {
+    PROJECT_GROWTH: "#5db60c",  /* sampled from PROJECT_GROWTH */
+    PROJECT_TOWN_GRANARY: "#80b34d",  /* var(--bz-color-food) */
+    PROJECT_TOWN_FISHING: "#80b34d",  /* var(--bz-color-food) */
+    PROJECT_TOWN_PRODUCTION: "#a33d29",  /* var(--bz-color-production) */
+    PROJECT_TOWN_TRADE: "#e1b93c",  /* var(--bz-color-gold) L80 */
+    PROJECT_TOWN_FORT: "#af1b1c",  /* var(--bz-color-militaristic) */
+    PROJECT_TOWN_URBAN_CENTER: "#255be4",  /* var(--bz-color-diplomatic) */
+    PROJECT_TOWN_RESORT: "#f5993d",  /* var(--bz-color-happiness) */
+    PROJECT_TOWN_TEMPLE: "#5c5cd6",  /* var(--bz-color-culture) */
+    PROJECT_TOWN_INN: "#afb7cf",  /*var(--bz-color-diplomacy) */
+    PROJECT_TOWN_FACTORY: "#e1ba17",  /* var(--bz-color-economic) L80 */
+};
+
 function srgbToHex(rgba) {
   const { r, g, b, a } = rgba;
   const hex = "#" + ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
@@ -275,14 +289,14 @@ class bzCityListModel {
             }
             const focus = entry.focus;
             if (isGrowing) {
-                entry.focusIcon = UI.getIcon("PROJECT_GROWTH");
+                entry.focusType = "PROJECT_GROWTH";
                 const name = "LOC_UI_FOOD_CHOOSER_FOCUS_GROWTH";
                 const desc = "LOC_PROJECT_TOWN_FOOD_INCREASE_DESCRIPTION";
                 entry.focusTooltip =
                     `[b]${Locale.compose(name)}[/b][n]${Locale.compose(desc)}`;
             }
             if (focus) {
-                entry.focusIcon = UI.getIcon(focus.ProjectType);
+                entry.focusType = focus.ProjectType;
                 const name = isGrowing ?
                     Locale.compose(
                         "LOC_BZ_PARENTHESIS",
@@ -294,6 +308,7 @@ class bzCityListModel {
                 entry.focusTooltip =
                     isGrowing ? `${entry.focusTooltip}[n] [n]${tooltip}` : tooltip;
             }
+            entry.focusIcon = UI.getIcon(entry.focusType, "FLAT");
         } else {
             // city build queue
             entry.queueTurns = city.BuildQueue.currentTurnsLeft;
