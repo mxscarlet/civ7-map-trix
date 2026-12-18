@@ -99,7 +99,7 @@ class bzWonderLensLayer {
     }
     showInMinimap = {
         labelKey: "LOC_UI_PRODUCTION_WONDERS",
-        sortOrder: 47
+        sortOrder: 48
     };
     getOptionName() {
         return "bzShowMapWonders";

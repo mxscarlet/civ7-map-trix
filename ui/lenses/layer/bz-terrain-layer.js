@@ -89,7 +89,7 @@ class bzTerrainLensLayer {
     }
     showInMinimap = {
         labelKey: "LOC_UI_MINI_MAP_BZ_TERRAIN",
-        sortOrder: 46
+        sortOrder: 47
     };
     getOptionName() {
         return "bzShowMapTerrain";
