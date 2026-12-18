@@ -69,6 +69,26 @@
   border-radius: 1rem;
   background-color: #333640;
 }
+.bz-city-list-entry .bz-religion.bz-icon {
+  background-size: 1.1111111111rem;
+  border-radius: 50%;
+}
+.bz-city-list-entry.bz-city-pantheon .bz-religion.bz-icon {
+  background-size: 1rem;
+  border: 0.1111111111rem solid #9da0a6;  /* var(--bz-color-accent-3); */
+}
+.bz-city-list-entry.bz-city-religion .bz-religion.bz-icon {
+  background-size: 1.1111111111rem;
+  border: 0.1111111111rem solid #333640;
+}
+.bz-city-list-entry.bz-city-schism .bz-religion.bz-icon,
+.bz-city-list-entry.bz-city-heresy .bz-religion.bz-icon {
+  background-size: 1.1111111111rem;
+  border: 0.1111111111rem solid #cea92f;  /* var(--bz-color-caution) */
+}
+.bz-city-list-entry.bz-city-schism .bz-religion.bz-icon {
+  background-color: #46000e;  /* var(--bz-color-negative-bg) */
+}
 .bz-city-list-entry .bz-city-list-focus .bz-city-list-bg {
   border: 0.0555555556rem solid #4c5366;
 }

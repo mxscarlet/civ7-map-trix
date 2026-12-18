@@ -95,7 +95,7 @@ class bzCityListPanel extends MinimapSubpanel {
             const entry = document.createElement("fxs-activatable");
             entry.addEventListener("action-activate", this.activateCityListener);
             entry.classList.value =
-                "bz-city-list-entry flex justify-between items-center py-px";
+                "bz-city-list-entry flex justify-between items-center p-px";
             entry.setAttribute("tabindex", "-1");
             if (hasCityTooltip) {
                 entry.setAttribute("data-tooltip-style", BZ_CITY_TOOLTIP_STYLE);
@@ -104,6 +104,10 @@ class bzCityListPanel extends MinimapSubpanel {
             Databind.attribute(entry, "data-city-local-id", "entry.localId");
             Databind.classToggle(entry, "bz-town-has-focus", "!!{{entry.focus}}");
             Databind.classToggle(entry, "bz-town-is-growing", "!!{{entry.isGrowing}}");
+            Databind.classToggle(entry, "bz-city-pantheon", "!!{{entry.hasPantheon}}");
+            Databind.classToggle(entry, "bz-city-religion", "!!{{entry.hasReligion}}");
+            Databind.classToggle(entry, "bz-city-schism", "!!{{entry.hasSchism}}");
+            Databind.classToggle(entry, "bz-city-heresy", "!!{{entry.hasHeresy}}");
             Databind.classToggle(entry, "bz-city-has-damage", "!!{{entry.hasDamage}}");
             Databind.classToggle(entry, "bz-city-has-unrest", "!!{{entry.hasUnrest}}");
             Databind.classToggle(entry, "bz-city-is-razing", "!!{{entry.isRazing}}");
@@ -122,9 +126,9 @@ class bzCityListPanel extends MinimapSubpanel {
             Databind.bgImg(typeIcon, "entry.icon");
             icon.appendChild(typeIcon);
             const religionIcon = document.createElement("div");
-            religionIcon.classList.value = "bz-icon absolute size-full";
-            religionIcon.style.backgroundSize = "1.1111111111rem";
+            religionIcon.classList.value = "bz-religion bz-icon absolute size-full";
             Databind.bgImg(religionIcon, "entry.religionIcon");
+            Databind.tooltip(religionIcon, "entry.religionTooltip");
             icon.appendChild(religionIcon);
             title.appendChild(icon);
             // name

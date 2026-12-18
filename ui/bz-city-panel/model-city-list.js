@@ -115,6 +115,7 @@ class bzCityListModel {
         if (!city) return;
         // city details
         const owner = city.owner;
+        const player = Players.get(owner);
         const localId = city.localId;
         const name = city.name;
         const isCapital = city.isCapital;
@@ -145,8 +146,14 @@ class bzCityListModel {
         );
         const isGrowing = city.Growth.growthType == GrowthTypes.EXPAND;
         const growthTurns = isGrowing ? city.Growth.turnsUntilGrowth : -1;
-        const religion = GameInfo.Religions.lookup(city.Religion?.majorityReligion ?? -1);
-        const religionIcon = religion && UI.getIconURL(religion.ReligionType);
+        const pantheons = (player.Religion.getPantheons() ?? [])
+            .map(p => GameInfo.Beliefs.lookup(p));
+        const hasPantheon = pantheons.length != 0 &&
+            city.Constructibles?.hasConstructible("BUILDING_ALTAR", false);
+        const [majorityReligion, urbanReligion, ruralReligion] =
+            ["majorityReligion", "urbanReligion", "ruralReligion"]
+            .map(d => GameInfo.Religions.lookup(city.Religion?.[d] ?? -1));
+        const hasReligion = majorityReligion || urbanReligion || ruralReligion != null;
         // icon
         const icon =
             isCapital ? "res_capital" :
@@ -156,9 +163,47 @@ class bzCityListModel {
         const entry = {
             city, id, owner, localId, icon, name, isCapital, isTown,
             isDistantLands, location, connections, connectionsTooltip,
-            population, isGrowing, growthTurns, religion, religionIcon,
-            hasDamage, isRazing, hasUnrest, unrestTurns, unrestTooltip,
+            population, isGrowing, growthTurns, hasDamage,
+            hasPantheon, pantheons, majorityReligion, urbanReligion, ruralReligion,
+            isRazing, hasUnrest, unrestTurns, unrestTooltip,
         };
+        if (hasPantheon) {
+            entry.religionIcon = UI.getIcon(pantheons[0].BeliefType, "RELIGION");
+            entry.religionTooltip = pantheons.map(p =>
+                Locale.compose("[b]{1_Name}[/b][n]{2_Description}", p.Name, p.Description)
+            ).join("[n] [n]");
+        } else if (majorityReligion) {
+            const type = majorityReligion.ReligionType;
+            const player = Players .get(Game.Religion.getPlayerFromReligion(type));
+            if (player?.Religion) {
+                entry.religionTooltip = player.Religion.getReligionName();
+                entry.religionIcon = UI.getIcon(type, "RELIGION");
+                entry.hasReligion = true;
+                if (player.id != GameContext.localPlayerID) entry.hasHeresy = true;
+            }
+        } else if (hasReligion) {
+            const urbanPlayer = Players
+                .get(Game.Religion.getPlayerFromReligion(urbanReligion.ReligionType));
+            const ruralPlayer = Players
+                .get(Game.Religion.getPlayerFromReligion(ruralReligion.ReligionType));
+            if (urbanPlayer?.Religion && ruralPlayer?.Religion) {
+                const urban = Locale.compose(
+                    "LOC_BZ_PARENTHESIS",
+                    urbanPlayer.Religion.getReligionName(),
+                    "{LOC_DISTRICT_URBAN_NAME}",
+                );
+                const rural = Locale.compose(
+                    "LOC_BZ_PARENTHESIS",
+                    ruralPlayer.Religion.getReligionName(),
+                    "{LOC_DISTRICT_RURAL_NAME}",
+                );
+                entry.religionTooltip = [urban, rural].join("[n]");
+                entry.religionIcon = icon;
+                entry.hasReligion = true;
+                entry.hasSchism = true;
+            }
+        }
+        entry.religionTooltip ??= "LOC_DIPLOMACY_INFO_NO_RELIGION";
         if (isTown) {
             // town focus
             entry.queueTurns = -1;  // no queue
