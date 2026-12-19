@@ -143,33 +143,25 @@ class bzCityListPanel extends MinimapSubpanel {
             stats.classList.value =
                 "bz-city-list-stats flex flex-none justify-end items-center";
             entry.appendChild(stats);
-            function counter(style, turns, iconBinding, tag="div") {
-                const column = document.createElement(tag);
-                column.classList.add("text-center");
-                column.style.width = "calc(1.2em + 1.6666666667rem)";  // two digits
-                column.classList.value = style;
-                column.classList.add("flex", "items-center", "justify-center", "pl-1\\.5");
+            function turnCounter(style, turns, progress) {
+                const column = document.createElement("div");
+                column.style.width = "calc(1.2em + 1.7777777778rem)";  // two digits
+                column.classList.value = `${style} flex items-center justify-center`;
+                // numeric count
                 const count = document.createElement("div");
-                count.classList.value = "text-right";
+                count.classList.value = "text-right ml-1\\.5 mr-0\\.5";
                 count.style.width = "1.2em";  // two digits
                 Databind.value(count, turns);
                 column.appendChild(count);
-                const icon = document.createElement("div");
-                icon.classList.value = "bz-icon size-6";
-                if (iconBinding) {
-                    Databind.bgImg(icon, iconBinding);
+                // progress meter
+                const meter = document.createElement("fxs-ring-meter");
+                meter.classList.value = "bz-meter bz-icon flex-none relative size-8 -m-1";
+                if (progress == null) {
+                    meter.setAttribute("value", "0");
                 } else {
-                    icon.style.backgroundImage = "url(blp:hud_turn-timer)";
+                    Databind.attribute(meter, "value", progress);
                 }
-                column.appendChild(icon);
-                column.appendChild(column);
-                stats.appendChild(column);
-                return column;
-            }
-            function _turnSpacer() {
-                const column = document.createElement("div");
-                column.className = "mx-1";
-                column.style.width = "calc(1.2em + 1.6666666667rem)";  // two digits
+                column.appendChild(meter);
                 return column;
             }
             // population
@@ -180,11 +172,11 @@ class bzCityListPanel extends MinimapSubpanel {
             population.style.width = "1.2em";  // two digits
             Databind.value(population, "{{entry.population}}");
             growth.appendChild(population);
-            const growthTurns = counter(
-                "bz-city-growth-turns",
+            const growthTurns = turnCounter(
+                "bz-city-growth-turns mx-1",
                 "entry.growthTurns",
+                "entry.growthProgress",
             );
-            growthTurns.classList.add("mx-1");
             growth.appendChild(growthTurns);
             stats.appendChild(growth);
             // city queue
@@ -204,11 +196,11 @@ class bzCityListPanel extends MinimapSubpanel {
             if (!hasCityTooltip) Databind.tooltip(queueIcon, "entry.queueTooltip");
             queueBG.appendChild(queueIcon);
             queue.appendChild(qslot);
-            const queueTurns = counter(
-                "bz-city-queue-turns",
+            const queueTurns = turnCounter(
+                "bz-city-queue-turns mx-1",
                 "entry.queueTurns",
+                "entry.queueProgress",
             );
-            queueTurns.classList.add("mx-1");
             Databind.classToggle(queueBG, "invisible", "!{{entry.queueIcon}}");
             Databind.classToggle(queueTurns, "hidden", "!{{entry.queueIcon}}");
             queue.appendChild(queueTurns);
@@ -235,13 +227,30 @@ class bzCityListPanel extends MinimapSubpanel {
             const conn = document.createElement("div");
             Databind.classToggle(conn, "hidden", "!!{{entry.queueIcon}}");
             conn.classList.value = "bz-city-list-connections flex items-center";
-            const connections = counter(
-                "bz-city-connection-count",
+            function connectionCounter(style, n, color, _isIsland) {
+                // TODO: new island indicator
+                const column = document.createElement("div");
+                column.style.width = "calc(1.2em + 1.7777777778rem)";  // match width
+                column.classList.value = `${style} flex items-center justify-center`;
+                const pill = document.createElement("div");
+                pill.classList.value = "bz-count-pill px-1\\.25";
+                Databind.style(pill, "background-color", color);
+                column.appendChild(pill);
+                // numeric count
+                const count = document.createElement("div");
+                count.classList.value = "text-center";
+                count.style.width = "1.2em";  // two digits
+                Databind.value(count, n);
+                pill.appendChild(count);
+                // TODO: arrows
+                return column;
+            }
+            const connections = connectionCounter(
+                "bz-city-connection-count mx-1",
                 "entry.connections.length",
-                "entry.connectionsIcon",
+                "entry.continent.rgba",
+                "entry.isIsland",
             );
-            connections.classList.add("mx-1");
-            Databind.style(connections, "background-color", "entry.continent.rgbx");
             Databind.tooltip(connections, "entry.connectionsTooltip");
             conn.appendChild(connections);
             stats.appendChild(conn);
@@ -259,11 +268,10 @@ class bzCityListPanel extends MinimapSubpanel {
             // Databind.bgImg(unrestIcon, "entry.unrestIcon");
             unrestBG.appendChild(unrestIcon);
             unrest.appendChild(uslot);
-            const unrestTurns = counter(
-                "bz-city-unrest-turns",
+            const unrestTurns = turnCounter(
+                "bz-city-unrest-turns mx-1",
                 "entry.unrestTurns",
             );
-            unrestTurns.classList.add("mx-1");
             unrest.appendChild(unrestTurns);
             stats.appendChild(unrest);
         }

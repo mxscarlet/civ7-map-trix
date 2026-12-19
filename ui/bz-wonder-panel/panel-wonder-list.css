@@ -12,7 +12,6 @@
 }
 .bz-wonder-panel .fxs-ring-meter__ring-left,
 .bz-wonder-panel .fxs-ring-meter__ring-right {
-  background-image: url(blp:hud_small-progress_bar-white);
   background-image: url(blp:cPromo_level_circle_rad);
   background-size: cover;
   filter: fxs-color-tint(#d24f36);

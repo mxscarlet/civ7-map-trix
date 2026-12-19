@@ -13,6 +13,27 @@
   --bz-color-trading-outpost: #f6ce55;  /* var(--bz-color-gold-fg) */
   --bz-color-urban-center: #90aafa;  /* 270° L75 (science/culture average) */
 }
+.bz-city-list-panel .bz-city-list-stats .bz-meter {
+  background-image: url(blp:hud_turn-timer);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 1.3333333333rem;
+}
+.bz-city-list-panel .fxs-ring-meter__ring-left,
+.bz-city-list-panel .fxs-ring-meter__ring-right {
+  background-image: url(blp:cPromo_level_circle_rad);
+  background-size: cover;
+}
+.bz-city-list-panel .bz-city-growth .fxs-ring-meter__ring-left,
+.bz-city-list-panel .bz-city-growth .fxs-ring-meter__ring-right {
+  filter: fxs-color-tint(#80b34d);
+}
+.bz-city-list-panel .bz-city-queue .fxs-ring-meter__ring-left,
+.bz-city-list-panel .bz-city-queue .fxs-ring-meter__ring-right {
+  filter: fxs-color-tint(#d24f36);
+}
+.bz-city-list-panel .fxs-ring-meter__ring-left { background-position: left; }
+.bz-city-list-panel .fxs-ring-meter__ring-right { background-position: right; }
 .bz-city-list-entry .bz-town-focus .bz-city-list-bg {
   border: 0.0555555556rem solid #4c5366;
 }
@@ -130,8 +151,8 @@
   background-color: #99090099;
   border-radius: 1em;
 }
-.bz-city-connection-count {
-  /* background-color: #afb7cf55; */
+.bz-city-connection-count .bz-count-pill {
+  border: 0.0555555556rem solid #afb7cf;  /* var(--bz-color-diplomacy-fg) */
   border-radius: 1em;
 }
 .bz-city-list-entry .bz-city-list-bg {

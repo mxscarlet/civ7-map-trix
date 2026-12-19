@@ -179,8 +179,6 @@ class bzWonderListPanel extends MinimapSubpanel {
                 const meter = document.createElement("fxs-ring-meter");
                 meter.classList.value = "bz-meter bz-icon flex-none relative size-8 -m-1";
                 meter.setAttribute("value", item.progress);
-                // meter.style.filter = `fxs-color-tint(#d24f36)`;
-                // meter.style.filter = `fxs-color-tint(${item.fgColor})`;
                 timer.appendChild(meter);
             }
             // owner

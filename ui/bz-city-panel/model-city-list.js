@@ -185,7 +185,6 @@ class bzCityListModel {
         const connections = (city.getConnectedCities() ?? [])
             .map(id => Cities.get(id)).filter(c => c != null);
         const connectionsIcon = isIsland ?
-            // "blp:fi_flag_treasurefleet_128_v2" :
             "blp:unitflag_cog" :
             "blp:focus_trade_flaticon";
         const connectionsTooltip = [
@@ -211,8 +210,11 @@ class bzCityListModel {
             "LOC_UI_CITY_CAPTURE_RAZED_DESC" : "LOC_CITY_BANNER_UNREST_TOOLTIP",
             unrestTurns,
         );
-        const isGrowing = city.Growth.growthType == GrowthTypes.EXPAND;
-        const growthTurns = isGrowing ? city.Growth.turnsUntilGrowth : -1;
+        const growth = city.Growth;
+        const isGrowing = growth?.growthType == GrowthTypes.EXPAND;
+        const growthTurns = isGrowing ? growth.turnsUntilGrowth : -1;
+        const growthProgress = isGrowing ?
+            100 * growth.currentFood / growth.getNextGrowthFoodThreshold()?.value : 0;
         const pantheons = (player.Religion.getPantheons() ?? [])
             .map(p => GameInfo.Beliefs.lookup(p));
         const hasPantheon = pantheons.length != 0 &&
@@ -230,7 +232,7 @@ class bzCityListModel {
         const entry = {
             city, id, owner, localId, icon, name, isCapital, isTown, location, continent,
             isIsland, isDistantLands, connections, connectionsIcon, connectionsTooltip,
-            population, isGrowing, growthTurns, hasDamage,
+            population, isGrowing, growthTurns, growthProgress, hasDamage,
             hasPantheon, pantheons, majorityReligion, urbanReligion, ruralReligion,
             isRazing, hasUnrest, unrestTurns, unrestTooltip,
         };
@@ -317,22 +319,21 @@ class bzCityListModel {
             entry.focusIcon = UI.getIcon(entry.focusType, "FLAT");
         } else {
             // city build queue
-            entry.queueTurns = city.BuildQueue.currentTurnsLeft;
             const kind = city.BuildQueue.currentProductionKind;
-            const type = city.BuildQueue.currentProductionTypeHash;
+            const hash = city.BuildQueue.currentProductionTypeHash;
             if (kind == ProductionKind.CONSTRUCTIBLE) {
-                const info = GameInfo.Constructibles.lookup(type);
+                const info = GameInfo.Constructibles.lookup(hash);
                 entry.queueKind = "CONSTRUCTIBLE";
                 entry.queueClass = info.ConstructibleClass;
                 entry.queueIcon = UI.getIcon(info.ConstructibleType);
                 entry.queueTooltip = info.Name;
             } else if (kind == ProductionKind.UNIT) {
-                const info = GameInfo.Units.lookup(type);
+                const info = GameInfo.Units.lookup(hash);
                 entry.queueKind = "UNIT";
                 entry.queueIcon = UI.getIcon(info.UnitType);
                 entry.queueTooltip = info.Name;
             } else if (kind == ProductionKind.PROJECT) {
-                const info = GameInfo.Projects.lookup(type);
+                const info = GameInfo.Projects.lookup(hash);
                 entry.queueKind = "PROJECT";
                 entry.queueIcon = UI.getIcon(info.ProjectType);
                 entry.queueTooltip = info.Name;
@@ -341,6 +342,8 @@ class bzCityListModel {
                 entry.queueIcon = "blp:fonticon_damaged";
                 entry.queueTooltip = "LOC_PLOT_TOOLTIP_DAMAGED";
             }
+            entry.queueTurns = city.BuildQueue.getTurnsLeft(hash);
+            entry.queueProgress = city.BuildQueue.getPercentComplete(hash);
         }
         this._cities.set(localId, entry);
     }
