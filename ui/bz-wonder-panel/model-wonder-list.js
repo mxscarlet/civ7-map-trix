@@ -120,8 +120,10 @@ class bzWonderListModel {
             item.owner = instance.owner;
             const isOwner = item.owner == local;
             const hasMet = isOwner || Players.get(local)?.Diplomacy?.hasMet(item.owner);
-            // only reveal if the wonder is visible or the owner known.
-            if (!this.viewHidden && !item.isRevealed && !hasMet) return;
+            // only reveal if the wonder or owner are known.
+            if (!instance.complete && !item.isRevealed && !hasMet && !this.viewHidden) {
+                return;
+            }
             wonder.locations ??= [];
             wonder.locations.push(instance.location);
             // location
