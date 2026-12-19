@@ -1,6 +1,7 @@
 import UpdateGate from '/core/ui/utilities/utilities-update-gate.js';
 
 class bzWonderListModel {
+    viewHidden = false;
     onWonderUpdateListener = this.onWonderUpdate.bind(this);
     onUpdate;
     updateGate = new UpdateGate(() => this.update());
@@ -84,33 +85,29 @@ class bzWonderListModel {
         const setConstructionInfo = (instance) => {
             const wonder = this._wonders.get(instance?.type);
             if (!wonder) return;
-            wonder.locations ??= [];
-            wonder.locations.push(instance.location);
             const item = { ...wonder };
-            // location
-            item.city = Cities.get(instance.cityId);
-            const list = instance.complete ? complete : inProgress;
-            const revealedState = GameplayMap.getRevealedState(
+            // is the wonder visible?
+            item.revealedState = GameplayMap.getRevealedState(
                 GameContext.localObserverID,
                 instance.location.x,
                 instance.location.y
             );
-            item.revealedState = revealedState;
-            item.isRevealed = revealedState != RevealedStates.HIDDEN;
-            if (item.isRevealed) item.location = instance.location;
-            // build turns
-            if (!instance.complete) {
-                const buildQueue = item.city.BuildQueue;
-                item.buildTurns = buildQueue.getTurnsLeft(item.hash);
-            }
-            // ownership
+            item.isRevealed = item.revealedState != RevealedStates.HIDDEN;
+            // has the player met the owner?
+            const local = GameContext.localPlayerID;
             item.owner = instance.owner;
-            const hasMet = (id) => {
-                const localID = GameContext.localPlayerID;
-                if (id == localID) return true;
-                return Players.get(localID)?.Diplomacy?.hasMet(id);
-            };
-            if (hasMet(item.owner)) {
+            const isOwner = item.owner == local;
+            const hasMet = isOwner || Players.get(local)?.Diplomacy?.hasMet(item.owner);
+            // only reveal if the wonder is visible or the owner known.
+            if (!this.viewHidden && !item.isRevealed && !hasMet) return;
+            wonder.locations ??= [];
+            wonder.locations.push(instance.location);
+            // location
+            item.city = Cities.get(instance.cityId);
+            const list = instance.complete ? complete : inProgress;
+            if (item.isRevealed) item.location = instance.location;
+            // ownership
+            if (hasMet) {
                 const player = Players.get(item.owner);
                 const civ = GameInfo.Civilizations.lookup(player.civilizationType);
                 item.ownerTooltip = [
@@ -129,6 +126,15 @@ class bzWonderListModel {
                 item.fgColor = "white";
                 item.sortOwner = 1000;
             }
+            // build turns and progress for visible wonders
+            if (!instance.complete && (item.isRevealed || this.viewHidden)) {
+                const buildQueue = item.city.BuildQueue;
+                item.progress = buildQueue.getPercentComplete(item.hash);
+                // hide rival build queues
+                if (isOwner || this.viewHidden) {
+                    item.buildTurns = buildQueue.getTurnsLeft(item.hash);
+                }
+            }
             // finish
             list.push(item);
         };
@@ -146,8 +152,7 @@ class bzWonderListModel {
         inProgress.sort((a, b) => {
             const aname = Locale.compose(a.name);
             const bname = Locale.compose(b.name);
-            return Locale.compare(aname, bname) ||
-                a.buildTurns - b.buildTurns || a.sortOwner - b.sortOwner;
+            return Locale.compare(aname, bname) || a.sortOwner - b.sortOwner;
         });
         let lastType = null;
         for (const item of inProgress) {

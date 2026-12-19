@@ -4,6 +4,21 @@
   filter: saturate(0);
 }
 
+.bz-wonder-panel .bz-wonder-progress .bz-meter {
+  background-image: url(blp:hud_turn-timer);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 1.3333333333rem;
+}
+.bz-wonder-panel .fxs-ring-meter__ring-left,
+.bz-wonder-panel .fxs-ring-meter__ring-right {
+  background-image: url(blp:hud_small-progress_bar-white);
+  background-image: url(blp:cPromo_level_circle_rad);
+  background-size: cover;
+  filter: fxs-color-tint(#d24f36);
+}
+.bz-wonder-panel .fxs-ring-meter__ring-left { background-position: left; }
+.bz-wonder-panel .fxs-ring-meter__ring-right { background-position: right; }
 .bz-wonder-panel {
   min-width: 21.1111111111rem;
   max-width: 22.2222222222rem;
@@ -51,7 +66,7 @@
 .bz-wonder-list-frame .fxs-scrollbar__track--vertical {
  right: -0.6666666667rem;
 }
-.bz-wonder-build-turns {
+.bz-wonder-progress {
   background-color: #a33d2966;
   border-radius: 1em;
 }
@@ -75,9 +90,9 @@
   opacity: 1;
   filter: drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
 }
-.bz-wonder-list-entry:focus .bz-wonder-build-turns,
-.bz-wonder-list-entry:hover .bz-wonder-build-turns,
-.bz-wonder-list-entry.pressed .bz-wonder-build-turns {
+.bz-wonder-list-entry:focus .bz-wonder-progress,
+.bz-wonder-list-entry:hover .bz-wonder-progress,
+.bz-wonder-list-entry.pressed .bz-wonder-progress {
   filter: drop-shadow(0 0.0555555556rem 0.0555555556rem black);
 }
 /* vim: set sw=2 et : */

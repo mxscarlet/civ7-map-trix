@@ -133,27 +133,32 @@ class bzWonderListPanel extends MinimapSubpanel {
             name.classList.toggle("invisible", item.isRacing === true);
             name.setAttribute("data-l10n-id", item.name);
             wonder.appendChild(name);
-            // build turns
-            if (item.buildTurns) {
+            if (item.buildTurns != null || item.progress != null) {
+                // build progress
                 const timer = document.createElement("div");
                 timer.classList.value =
-                    "bz-wonder-build-turns flex items-center justify-center pl-1\\.5 mx-0\\.5";
-                const timerTurns = document.createElement("div");
-                timerTurns.classList.value = "text-right";
-                timerTurns.style.minWidth = "calc(1.2em)";  // two digits
-                timerTurns.textContent = item.buildTurns;
-                timer.appendChild(timerTurns);
-                const timerClock = document.createElement("img");
-                timerClock.classList.value = "bz-icon size-6";
-                timerClock.src = "blp:hud_turn-timer";
-                timer.appendChild(timerClock);
+                    "bz-wonder-progress flex items-center justify-center mx-0\\.5";
                 wonder.appendChild(timer);
+                // turns left
+                if (item.buildTurns != null) {
+                    const turns = document.createElement("div");
+                    turns.classList.value = "bz-turns text-right ml-1\\.5 mr-0\\.5";
+                    turns.style.minWidth = "calc(1.2em)";  // two digits
+                    turns.textContent = item.buildTurns;
+                    timer.appendChild(turns);
+                }
+                // progress meter
+                const meter = document.createElement("fxs-ring-meter");
+                meter.classList.value = "bz-meter bz-icon flex-none relative size-8 -m-1";
+                meter.setAttribute("value", item.progress);
+                // meter.style.filter = `fxs-color-tint(#d24f36)`;
+                // meter.style.filter = `fxs-color-tint(${item.fgColor})`;
+                timer.appendChild(meter);
             }
             // owner
             if (item.owner != null) {
                 const owner = document.createElement("div");
-                owner.classList.value =
-                    "bz-wonder-owner flex-col justify-center size-6 mx-1 rounded-full";
+                owner.classList.value = "bz-wonder-owner relative flex-col justify-center items-center size-6 mx-1 rounded-full";
                 owner.style.backgroundColor = item.bgColor;
                 owner.setAttribute("data-tooltip-content", item.ownerTooltip);
                 entry.appendChild(owner);
