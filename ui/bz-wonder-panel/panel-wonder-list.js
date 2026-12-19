@@ -2,6 +2,8 @@ import { IsControllerActive } from '/core/ui-next/services/input.js';
 import { Focus } from '/core/ui/input/focus-support.js';
 import { AnchorType } from '/core/ui/panel-support.js';
 import Databind from '/core/ui/utilities/utilities-core-databinding.js';
+import LensManager from '/core/ui/lenses/lens-manager.js';
+import { ShowHideButton } from '/core/ui-next/components/show-hide-button.js';
 import { MinimapSubpanel, SubpanelCloseEventName } from '/base-standard/ui/mini-map/minimap-support.js';
 import { NarrativePopupManager } from '/base-standard/ui/narrative-event/narrative-popup-manager.js';
 // production tooltip support
@@ -11,6 +13,8 @@ import { TooltipVerticalPosition, TooltipHorizontalPosition } from '/core/ui-nex
 // mod imports
 import { bzPanelMiniMap } from '/bz-map-trix/ui/mini-map/bz-panel-mini-map.js';
 import { bzWonderList } from '/bz-map-trix/ui/bz-wonder-panel/model-wonder-list.js';
+
+const _force_load = [ShowHideButton];
 
 const styles = "fs://game/bz-map-trix/ui/bz-wonder-panel/panel-wonder-list.css";
 
@@ -26,6 +30,14 @@ class bzWonderListPanel extends MinimapSubpanel {
     subpanelCloseListener = this.onSubpanelClose.bind(this);
     listContainer = document.createElement("fxs-scrollable");
     scrollArea = document.createElement("div");
+    viewHiddenCheckbox = document.createElement("fxs-show-hide-button");
+    get viewHidden() {
+      return bzWonderList.viewHidden;
+    }
+    set viewHidden(value) {
+      this.viewHiddenCheckbox.setAttribute("is-checked", value.toString());
+      bzWonderList.viewHidden = value;
+    }
     constructor(root) {
         super(root);
         this.animateInType = this.animateOutType = AnchorType.Fade;
@@ -45,11 +57,23 @@ class bzWonderListPanel extends MinimapSubpanel {
         closeNavHelp.classList.add("absolute", "-right-4", "-top-3", "z-1");
         Databind.classToggle(closeNavHelp, "hidden", "!{{g_NavTray.isTrayRequired}}");
         this.panel.appendChild(closeNavHelp);
-        // header
+        // panel head
+        const head = document.createElement("div");
+        head.className = "relative w-full";
+        this.panel.appendChild(head);
+        // WONDERS header
         const header = document.createElement("fxs-header");
         header.setAttribute("title", "LOC_UI_PRODUCTION_WONDERS");
         header.setAttribute("filigree-style", "h4");
-        this.panel.appendChild(header);
+        head.appendChild(header);
+        // view-hidden buton
+        this.viewHiddenCheckbox.classList.value = "absolute top-0 -left-1";
+        this.viewHiddenCheckbox.setAttribute("is-checked", this.viewHidden);
+        this.viewHiddenCheckbox.setAttribute(
+            "data-tooltip-content",
+            "LOC_UI_PRODUCTION_VIEW_HIDDEN"
+        );
+        head.appendChild(this.viewHiddenCheckbox);
         // wonder list
         const frame = document.createElement("div");
         frame.classList.value = "bz-wonder-list-frame p-1";
@@ -60,6 +84,11 @@ class bzWonderListPanel extends MinimapSubpanel {
         this.listContainer.appendChild(this.scrollArea);
     }
     update() {
+        this.viewHiddenCheckbox.setAttribute(
+            "data-tooltip-content",
+            this.viewHidden ?
+            "LOC_UI_PRODUCTION_HIDE_HIDDEN" : "LOC_UI_PRODUCTION_VIEW_HIDDEN"
+        );
         this.scrollArea.innerHTML = "";
         this.renderList(
             "LOC_PLOT_TOOLTIP_IN_PROGRESS",
@@ -132,27 +161,32 @@ class bzWonderListPanel extends MinimapSubpanel {
             name.classList.toggle("invisible", item.isRacing === true);
             name.setAttribute("data-l10n-id", item.name);
             wonder.appendChild(name);
-            // build turns
-            if (item.buildTurns) {
+            if (item.buildTurns != null || item.progress != null) {
+                // build progress
                 const timer = document.createElement("div");
                 timer.classList.value =
-                    "bz-wonder-build-turns flex items-center justify-center pl-1\\.5 mx-0\\.5";
-                const timerTurns = document.createElement("div");
-                timerTurns.classList.value = "text-right";
-                timerTurns.style.minWidth = "calc(1.2em)";  // two digits
-                timerTurns.textContent = item.buildTurns;
-                timer.appendChild(timerTurns);
-                const timerClock = document.createElement("img");
-                timerClock.classList.value = "bz-icon size-6";
-                timerClock.src = "blp:hud_turn-timer";
-                timer.appendChild(timerClock);
+                    "bz-wonder-progress flex items-center justify-center mx-0\\.5";
                 wonder.appendChild(timer);
+                // turns left
+                if (item.buildTurns != null) {
+                    const turns = document.createElement("div");
+                    turns.classList.value = "bz-turns text-right ml-1\\.5 mr-0\\.5";
+                    turns.style.minWidth = "calc(1.2em)";  // two digits
+                    turns.textContent = item.buildTurns;
+                    timer.appendChild(turns);
+                }
+                // progress meter
+                const meter = document.createElement("fxs-ring-meter");
+                meter.classList.value = "bz-meter bz-icon flex-none relative size-8 -m-1";
+                meter.setAttribute("value", item.progress);
+                // meter.style.filter = `fxs-color-tint(#d24f36)`;
+                // meter.style.filter = `fxs-color-tint(${item.fgColor})`;
+                timer.appendChild(meter);
             }
             // owner
             if (item.owner != null) {
                 const owner = document.createElement("div");
-                owner.classList.value =
-                    "bz-wonder-owner flex-col justify-center size-6 mx-1 rounded-full";
+                owner.classList.value = "bz-wonder-owner relative flex-col justify-center items-center size-6 mx-1 rounded-full";
                 owner.style.backgroundColor = item.bgColor;
                 owner.setAttribute("data-tooltip-content", item.ownerTooltip);
                 entry.appendChild(owner);
@@ -170,15 +204,21 @@ class bzWonderListPanel extends MinimapSubpanel {
         super.onAttach();
         window.addEventListener(SubpanelCloseEventName, this.subpanelCloseListener);
         window.addEventListener("bz-model-wonder-list-update", this.modelUpdateListener);
+        this.viewHiddenCheckbox
+            .addEventListener(ComponentValueChangeEventName, this.onViewHiddenChanged);
         bzPanelMiniMap.toggleCooldownTimer = 250;
         this.disposeTooltips.forEach((dispose) => dispose());
         this.disposeTooltips = [];
         this.update();
+        // show the Wonders layer while the panel is open
+        LensManager.toggleLayer("bz-wonder-list-layer", { force: true });
     }
     onDetach() {
         super.onDetach();
         window.removeEventListener(SubpanelCloseEventName, this.subpanelCloseListener);
         window.removeEventListener("bz-model-wonder-list-update", this.modelUpdateListener);
+        this.viewHiddenCheckbox
+            .removeEventListener(ComponentValueChangeEventName, this.onViewHiddenChanged);
         bzPanelMiniMap.toggleCooldownTimer = 500;
         this.disposeTooltips.forEach((dispose) => dispose());
         this.disposeTooltips = [];
@@ -192,6 +232,8 @@ class bzWonderListPanel extends MinimapSubpanel {
     }
     close() {
         super.close();
+        // hide the Wonders layer before the panel closes
+        LensManager.toggleLayer("bz-wonder-list-layer", { force: false });
     }
     activateWonder(event) {
         if (event.target instanceof HTMLElement) {
@@ -216,6 +258,9 @@ class bzWonderListPanel extends MinimapSubpanel {
       this.disposeTooltips.push(dispose);
       return dispose;
     }
+    onViewHiddenChanged = (e) => {
+        this.viewHidden = e.detail.value;
+    };
     onModelUpdate() {
         this.update();
     }

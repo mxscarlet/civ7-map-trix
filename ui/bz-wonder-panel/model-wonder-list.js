@@ -1,5 +1,18 @@
 import UpdateGate from '/core/ui/utilities/utilities-update-gate.js';
 
+const modID = "bz-map-trix";
+function saveOption(name, value) {
+    if (!name) return value;
+    UI.setOption("user", "Mod", `${modID}.${name}`, value);
+    Configuration.getUser().saveCheckpoint();
+    return value;
+}
+function loadOption(name, defaultValue) {
+    if (!name) return void defaultValue;
+    const value = UI.getOption("user", "Mod", `${modID}.${name}`) ?? defaultValue;
+    return value;
+}
+
 class bzWonderListModel {
     onWonderUpdateListener = this.onWonderUpdate.bind(this);
     onUpdate;
@@ -11,6 +24,16 @@ class bzWonderListModel {
         complete: [],  // head: LOC_LEGACIES_COMPLETE, subhead: age name
         skipped: [],  // head: LOC_TRIUMPH_NOT_AVAILABLE
     };
+    _viewHidden = !!(loadOption("viewHiddenWonders", 0));
+    get viewHidden() {
+        return this._viewHidden;
+    }
+    set viewHidden(value) {
+        if (value === this._viewHidden) return;
+        this._viewHidden = value;
+        saveOption("viewHiddenWonders", +(value));
+        this.updateGate.call("viewHidden");
+    }
     constructor() {
         this.updateGate.call("constructor");
         // events that can change build queues or production rate
@@ -84,33 +107,31 @@ class bzWonderListModel {
         const setConstructionInfo = (instance) => {
             const wonder = this._wonders.get(instance?.type);
             if (!wonder) return;
-            wonder.locations ??= [];
-            wonder.locations.push(instance.location);
             const item = { ...wonder };
-            // location
-            item.city = Cities.get(instance.cityId);
-            const list = instance.complete ? complete : inProgress;
-            const revealedState = GameplayMap.getRevealedState(
+            // is the wonder visible?
+            item.revealedState = GameplayMap.getRevealedState(
                 GameContext.localObserverID,
                 instance.location.x,
                 instance.location.y
             );
-            item.revealedState = revealedState;
-            item.isRevealed = revealedState != RevealedStates.HIDDEN;
-            if (item.isRevealed) item.location = instance.location;
-            // build turns
-            if (!instance.complete) {
-                const buildQueue = item.city.BuildQueue;
-                item.buildTurns = buildQueue.getTurnsLeft(item.hash);
-            }
-            // ownership
+            item.isRevealed = item.revealedState != RevealedStates.HIDDEN;
+            // has the player met the owner?
+            const local = GameContext.localPlayerID;
             item.owner = instance.owner;
-            const hasMet = (id) => {
-                const localID = GameContext.localPlayerID;
-                if (id == localID) return true;
-                return Players.get(localID)?.Diplomacy?.hasMet(id);
-            };
-            if (hasMet(item.owner)) {
+            const isOwner = item.owner == local;
+            const hasMet = isOwner || Players.get(local)?.Diplomacy?.hasMet(item.owner);
+            // only reveal if the wonder or owner are known.
+            if (!instance.complete && !item.isRevealed && !hasMet && !this.viewHidden) {
+                return;
+            }
+            wonder.locations ??= [];
+            wonder.locations.push(instance.location);
+            // location
+            item.city = Cities.get(instance.cityId);
+            const list = instance.complete ? complete : inProgress;
+            if (item.isRevealed) item.location = instance.location;
+            // ownership
+            if (hasMet) {
                 const player = Players.get(item.owner);
                 const civ = GameInfo.Civilizations.lookup(player.civilizationType);
                 item.ownerTooltip = [
@@ -129,6 +150,15 @@ class bzWonderListModel {
                 item.fgColor = "white";
                 item.sortOwner = 1000;
             }
+            // build turns and progress for visible wonders
+            if (!instance.complete && (item.isRevealed || this.viewHidden)) {
+                const buildQueue = item.city.BuildQueue;
+                item.progress = buildQueue.getPercentComplete(item.hash);
+                // hide rival build queues
+                if (isOwner || this.viewHidden) {
+                    item.buildTurns = buildQueue.getTurnsLeft(item.hash);
+                }
+            }
             // finish
             list.push(item);
         };
@@ -146,8 +176,7 @@ class bzWonderListModel {
         inProgress.sort((a, b) => {
             const aname = Locale.compose(a.name);
             const bname = Locale.compose(b.name);
-            return Locale.compare(aname, bname) ||
-                a.buildTurns - b.buildTurns || a.sortOwner - b.sortOwner;
+            return Locale.compare(aname, bname) || a.sortOwner - b.sortOwner;
         });
         let lastType = null;
         for (const item of inProgress) {
