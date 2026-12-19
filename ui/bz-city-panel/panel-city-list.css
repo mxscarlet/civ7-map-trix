@@ -39,8 +39,6 @@
           drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
 }
 .bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_GRANARY"] .bz-icon {
-  background-color: magenta
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
   filter: fxs-color-tint(var(--bz-color-farming-town))
           drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
 }
