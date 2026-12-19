@@ -246,7 +246,10 @@ class bzCityListModel {
                 entry.religionTooltip = player.Religion.getReligionName();
                 entry.religionIcon = UI.getIcon(type, "RELIGION");
                 entry.hasReligion = true;
-                if (player.id != GameContext.localPlayerID) entry.hasHeresy = true;
+                if (Game.hasCapability("CAPABILITY_RELIGION_UI")) {
+                    // highlight other religions (if you can change it)
+                    entry.hasHeresy = player.id != GameContext.localPlayerID;
+                }
             }
         } else if (hasReligion) {
             const urbanPlayer = Players
@@ -266,8 +269,11 @@ class bzCityListModel {
                 );
                 entry.religionTooltip = [urban, rural].join("[n]");
                 entry.religionIcon = icon;
-                entry.hasReligion = true;
-                entry.hasSchism = true;
+                if (Game.hasCapability("CAPABILITY_RELIGION_UI")) {
+                    // highlight other religions (if you can change it)
+                    entry.hasReligion = true;
+                    entry.hasSchism = true;
+                }
             }
         }
         entry.religionTooltip ??= "LOC_DIPLOMACY_INFO_NO_RELIGION";
