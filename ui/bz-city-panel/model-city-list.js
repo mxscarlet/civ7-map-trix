@@ -1,10 +1,32 @@
 import { ComponentID } from '/core/ui/utilities/utilities-component-id.js';
 import UpdateGate from '/core/ui/utilities/utilities-update-gate.js';
+import { CONTINENT_COLORS } from '/base-standard/ui/lenses/layer/continent-layer.js';
+
+const _bzTownFocusColors = {
+    PROJECT_GROWTH: "#5db60c",  /* sampled from PROJECT_GROWTH */
+    PROJECT_TOWN_GRANARY: "#80b34d",  /* var(--bz-color-food) */
+    PROJECT_TOWN_FISHING: "#80b34d",  /* var(--bz-color-food) */
+    PROJECT_TOWN_PRODUCTION: "#a33d29",  /* var(--bz-color-production) */
+    PROJECT_TOWN_TRADE: "#e1b93c",  /* var(--bz-color-gold) L80 */
+    PROJECT_TOWN_FORT: "#af1b1c",  /* var(--bz-color-militaristic) */
+    PROJECT_TOWN_URBAN_CENTER: "#255be4",  /* var(--bz-color-diplomatic) */
+    PROJECT_TOWN_RESORT: "#f5993d",  /* var(--bz-color-happiness) */
+    PROJECT_TOWN_TEMPLE: "#5c5cd6",  /* var(--bz-color-culture) */
+    PROJECT_TOWN_INN: "#afb7cf",  /*var(--bz-color-diplomacy) */
+    PROJECT_TOWN_FACTORY: "#e1ba17",  /* var(--bz-color-economic) L80 */
+};
+
+function srgbToHex(rgba) {
+  const { r, g, b, a } = rgba;
+  const hex = "#" + ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
+  return a != null && a != 255 ? hex + a.toString(16).padStart(2, "0") : hex;
+}
 
 class bzCityListModel {
     onCityUpdateListener = this.onCityUpdate.bind(this);
     onUpdate;
     updateGate = new UpdateGate(() => this.update());
+    _continents = new Map();
     _cities = new Map();
     _settlementList = [];
     _cityList = [];
@@ -50,6 +72,9 @@ class bzCityListModel {
     set updateCallback(callback) {
         this.onUpdate = callback;
     }
+    get continents() {
+        return this._continents;
+    }
     get cities() {
         return this._cities;
     }
@@ -63,6 +88,7 @@ class bzCityListModel {
         return this._townList;
     }
     update() {
+        this.updateContinents();
         this._cities = new Map();
         const player = Players.get(GameContext.localObserverID);
         if (player?.Cities == null) return;
@@ -70,6 +96,31 @@ class bzCityListModel {
             this.updateCity(id);
         }
         this.updateDisplay();
+    }
+    updateContinents() {
+        this._continents = new Map();
+        const types = new Set();
+        const width = GameplayMap.getGridWidth();
+        const height = GameplayMap.getGridHeight();
+        for (let x = 0; x < width; x++) {
+            for (let y = 0; y < height; y++) {
+                const loc = { x, y };
+                const type = GameplayMap.getContinentType(loc.x, loc.y);
+                if (type == -1) continue;
+                types.add(type);
+            }
+        }
+        for (const [index, type] of [...types].entries()) {
+            const info = GameInfo.Continents.lookup(type);
+            const name = Locale.compose(info.Description || "LOC_TERM_NONE");
+            const color = CONTINENT_COLORS[index] ?? 0x55ff00ff;
+            const srgb = Color.convertToSRGB(color);
+            const rgba = srgbToHex(srgb);
+            const rgbx = srgbToHex({ ...srgb, a: 0x55 });
+            const rgb = srgbToHex({ ...srgb, a: null });
+            const continent = { index, type, name, color, srgb, rgba, rgbx, rgb };
+            this._continents.set(type, continent);
+        }
     }
     updateDisplay() {
         this._settlementList = [...this._cities.values()];
@@ -83,10 +134,15 @@ class bzCityListModel {
             // sort homelands before distant lands
             if (a.isDistantLands && !b.isDistantLands) return +1;
             if (b.isDistantLands && !a.isDistantLands) return -1;
-            // group by localized name
+            // sort unrest and razing last
+            if (a.isRazing && !b.isRazing) return +1;
+            if (b.isRazing && !a.isRazing) return -1;
+            if (a.hasUnrest && !b.hasUnrest) return +1;
+            if (b.hasUnrest && !a.hasUnrest) return -1;
+            // group by continent and localized name
             const aName = Locale.compose(a.name).toUpperCase();
             const bName = Locale.compose(b.name).toUpperCase();
-            return Locale.compare(aName, bName);
+            return a.continent.index - b.continent.index || Locale.compare(aName, bName);
         };
         this._settlementList.sort(citySort);
         // separate settlements into cities and towns
@@ -110,12 +166,35 @@ class bzCityListModel {
         if (!city) return;
         // city details
         const owner = city.owner;
+        const player = Players.get(owner);
         const localId = city.localId;
+        const name = city.name;
         const isCapital = city.isCapital;
         const isTown = city.isTown;
-        const name = city.name;
         const location = city.location;
+        const isIsland = GameplayMap.isIsland(location.x, location.y);
+        const islandTooltip = isIsland ? Locale.compose("LOC_PLOT_TOOLTIP_ISLAND") : null;
         const isDistantLands = city.isDistantLands;
+        const distantLandsTooltip = Locale.compose(
+            `LOC_PLOT_TOOLTIP_HEMISPHERE_${isDistantLands ? "WEST" : "EAST"}`
+        );
+        const continentType = GameplayMap.getContinentType(location.x, location.y);
+        const continent = this.continents.get(continentType);
+        const geoTooltip = [continent.name, islandTooltip, distantLandsTooltip]
+            .filter(s => s).join(Locale.compose(" {LOC_PLOT_DIVIDER_DOT} "));
+        const connections = (city.getConnectedCities() ?? [])
+            .map(id => Cities.get(id)).filter(c => c != null);
+        const connectionsIcon = isIsland ?
+            // "blp:fi_flag_treasurefleet_128_v2" :
+            "blp:unitflag_cog" :
+            "blp:focus_trade_flaticon";
+        const connectionsTooltip = [
+            geoTooltip,
+            Locale.compose(
+                "LOC_UI_CITY_DETAILS_NUMBER_OF_CONNECTIONS",
+                city.name, connections.length
+            ),
+        ].filter(s => s).join("[n]");
         const population = city.population;
         const hasDamage = Boolean(city.Constructibles.getIds().find(id => {
             const item = Constructibles.getByComponentID(id);
@@ -123,14 +202,25 @@ class bzCityListModel {
             const info = GameInfo.Constructibles.lookup(item.type);
             return (!info.ExistingDistrictOnly);  // not a wall
         }));
-        const hasUnrest = Boolean(city.Happiness?.hasUnrest);
         const isRazing = city.isBeingRazed;
+        const hasUnrest = Boolean(city.Happiness?.hasUnrest);
         const unrestTurns = isRazing ? city.getTurnsUntilRazed :
             Math.max(0, city.Happiness?.turnsOfUnrest ?? 0);
+        const unrestTooltip = Locale.compose(
+            isRazing ?
+            "LOC_UI_CITY_CAPTURE_RAZED_DESC" : "LOC_CITY_BANNER_UNREST_TOOLTIP",
+            unrestTurns,
+        );
         const isGrowing = city.Growth.growthType == GrowthTypes.EXPAND;
         const growthTurns = isGrowing ? city.Growth.turnsUntilGrowth : -1;
-        const religion = GameInfo.Religions.lookup(city.Religion?.majorityReligion ?? -1);
-        const religionIcon = religion && UI.getIconURL(religion.ReligionType);
+        const pantheons = (player.Religion.getPantheons() ?? [])
+            .map(p => GameInfo.Beliefs.lookup(p));
+        const hasPantheon = pantheons.length != 0 &&
+            city.Constructibles?.hasConstructible("BUILDING_ALTAR", false);
+        const [majorityReligion, urbanReligion, ruralReligion] =
+            ["majorityReligion", "urbanReligion", "ruralReligion"]
+            .map(d => GameInfo.Religions.lookup(city.Religion?.[d] ?? -1));
+        const hasReligion = majorityReligion || urbanReligion || ruralReligion != null;
         // icon
         const icon =
             isCapital ? "res_capital" :
@@ -138,10 +228,55 @@ class bzCityListModel {
             "Yield_Cities";
         // compile entry
         const entry = {
-            city, id, owner, localId, icon, name, isCapital, isTown, isDistantLands,
-            hasDamage, hasUnrest, isRazing, unrestTurns, isGrowing,
-            location, population, growthTurns, religion, religionIcon,
+            city, id, owner, localId, icon, name, isCapital, isTown, location, continent,
+            isIsland, isDistantLands, connections, connectionsIcon, connectionsTooltip,
+            population, isGrowing, growthTurns, hasDamage,
+            hasPantheon, pantheons, majorityReligion, urbanReligion, ruralReligion,
+            isRazing, hasUnrest, unrestTurns, unrestTooltip,
         };
+        if (hasPantheon) {
+            entry.religionIcon = UI.getIcon(pantheons[0].BeliefType, "RELIGION");
+            entry.religionTooltip = pantheons.map(p =>
+                Locale.compose("[b]{1_Name}[/b][n]{2_Description}", p.Name, p.Description)
+            ).join("[n] [n]");
+        } else if (majorityReligion) {
+            const type = majorityReligion.ReligionType;
+            const player = Players.get(Game.Religion.getPlayerFromReligion(type));
+            if (player?.Religion) {
+                entry.religionTooltip = player.Religion.getReligionName();
+                entry.religionIcon = UI.getIcon(type, "RELIGION");
+                entry.hasReligion = true;
+                if (Game.hasCapability("CAPABILITY_RELIGION_UI")) {
+                    // highlight other religions (if you can change it)
+                    entry.hasHeresy = player.id != GameContext.localPlayerID;
+                }
+            }
+        } else if (hasReligion) {
+            const urbanPlayer = Players
+                .get(Game.Religion.getPlayerFromReligion(urbanReligion.ReligionType));
+            const ruralPlayer = Players
+                .get(Game.Religion.getPlayerFromReligion(ruralReligion.ReligionType));
+            if (urbanPlayer?.Religion && ruralPlayer?.Religion) {
+                const urban = Locale.compose(
+                    "LOC_BZ_PARENTHESIS",
+                    urbanPlayer.Religion.getReligionName(),
+                    "{LOC_DISTRICT_URBAN_NAME}",
+                );
+                const rural = Locale.compose(
+                    "LOC_BZ_PARENTHESIS",
+                    ruralPlayer.Religion.getReligionName(),
+                    "{LOC_DISTRICT_RURAL_NAME}",
+                );
+                entry.religionTooltip = [urban, rural].join("[n]");
+                entry.religionIcon = icon;
+                if (Game.hasCapability("CAPABILITY_RELIGION_UI")) {
+                    // highlight other religions (if you can change it)
+                    entry.hasReligion = true;
+                    entry.hasSchism = true;
+                }
+            }
+        }
+        entry.religionTooltip ??= "LOC_DIPLOMACY_INFO_NO_RELIGION";
         if (isTown) {
             // town focus
             entry.queueTurns = -1;  // no queue
@@ -160,14 +295,14 @@ class bzCityListModel {
             }
             const focus = entry.focus;
             if (isGrowing) {
-                entry.focusIcon = UI.getIcon("PROJECT_GROWTH");
+                entry.focusType = "PROJECT_GROWTH";
                 const name = "LOC_UI_FOOD_CHOOSER_FOCUS_GROWTH";
                 const desc = "LOC_PROJECT_TOWN_FOOD_INCREASE_DESCRIPTION";
                 entry.focusTooltip =
                     `[b]${Locale.compose(name)}[/b][n]${Locale.compose(desc)}`;
             }
             if (focus) {
-                entry.focusIcon = UI.getIcon(focus.ProjectType);
+                entry.focusType = focus.ProjectType;
                 const name = isGrowing ?
                     Locale.compose(
                         "LOC_BZ_PARENTHESIS",
@@ -179,6 +314,7 @@ class bzCityListModel {
                 entry.focusTooltip =
                     isGrowing ? `${entry.focusTooltip}[n] [n]${tooltip}` : tooltip;
             }
+            entry.focusIcon = UI.getIcon(entry.focusType, "FLAT");
         } else {
             // city build queue
             entry.queueTurns = city.BuildQueue.currentTurnsLeft;

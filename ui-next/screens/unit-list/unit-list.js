@@ -632,6 +632,97 @@ const UnitListEntry = (props) => {
     })
   })];
 };
+const UnitListSection = (props) => {
+  const BATCH_SIZE = 6;  // render entries in batches to reduce lag
+  const [visibleCount, setVisibleCount] = createSignal(0);
+  const [isCollapsed, setIsCollapsed] = createSignal(false);
+  const total = props.unitListEntries.length;
+  // TRIX: only show sections with titles (not "packed" or "invalid")
+  const isVisible = total != 0 && props.group.includes("LOC_");
+  createEffect(() => {
+    const collapsed = isCollapsed();
+    let frame;
+    let count = 0;
+    setVisibleCount(0);
+    const revealNextBatch = () => {
+      count = Math.min(count + BATCH_SIZE, total);
+      setVisibleCount(count);
+      if (count < total) {
+        frame = window.requestAnimationFrame(revealNextBatch);
+      }
+    };
+    if (isVisible && !collapsed) {
+      frame = window.requestAnimationFrame(revealNextBatch);
+    }
+    onCleanup(() => {
+      if (frame !== void 0) {
+        window.cancelAnimationFrame(frame);
+      }
+    });
+  });
+  return createComponent(VSlot, {
+    get name() {
+      return props.titleText;
+    },
+    get children() {
+      return createComponent(Show, {
+        get when() {
+          return isVisible;
+        },
+          get children() {
+            return createComponent(CollapsibleContainer, {
+              get titleText() {
+                return props.titleText;
+              },
+              "class": "w-full h-auto mb-1",
+              headerClass: "text-xs",
+              disableFocus: false,
+              centerTitle: true,
+              get initiallyCollapsed() {  // TRIX
+                return props.initiallyCollapsed;
+              },
+              onToggleHeader: (isCollapsed2) => setIsCollapsed(isCollapsed2),
+              // TRIX: move audio context here
+              children: () => createComponent(AudioContextProvider, {
+                segment: "UnitList",
+                get children() {
+                  return [(() => {
+                    var _el$23 = _tmpl$6();
+                    _el$23.style.setProperty("background", "rgba(77, 83, 102, 0.30)");
+                    return _el$23;
+                  })(), createComponent(For, {
+                    get each() {
+                      return props.unitListEntries;
+                    },
+                    children: (unit, index) => createComponent(Show, {
+                      get when() {
+                        return index() < visibleCount();
+                      },
+                      get children() {
+                        return createComponent(UnitListEntry, {
+                          unit,
+                          indentLevel: 0,
+                          get filteredUnits() {
+                            return props.filteredUnits;
+                          },
+                          get textSearch() {
+                            return props.textSearch;
+                          },
+                          get setUnitToSelect() {
+                            return props.setUnitToSelect;
+                          }
+                        });
+                      }
+                    })
+                  })];
+                }
+              })
+            });
+          }
+      });
+    }
+  });
+};
 const UnitListComponent = () => {
   const model = useUnitListModel();
   const [textFilter, setTextFilter] = createSignal("");
@@ -711,25 +802,19 @@ const UnitListComponent = () => {
   });
   const [bzSelectedUnit, bzSetSelectedUnit] =
     createSignal(UI.Player.getHeadSelectedUnit());
-  const bzSelectedGroup = createMemo(() => {
-    const id = bzSelectedUnit();
+  const bzSelectedGroup = (id) => {
     const unit = id && model.findUnit(id.id, model.data.units);
     if (!unit) return;
     for (const [key, group] of Object.entries(unitGroups())) {
       if (group.find(u => u.id.id == unit.id.id)) {
-        if (key == "packed") break;
+        if (key == "packed") {
+          const army = model.findArmy(unit.armyId.id, model.data.armies);
+          return bzSelectedGroup(army.commanderId);
+        }
         return key;
       }
     }
-  });
-  const startCollapsed = createMemo(() => {
-    // return unitGroups().commanders.length + unitGroups().military.length + unitGroups().support.length + unitGroups().civilian.length > 50;
-    // TRIX: count packed units too
-    const total = Object.values(unitGroups())
-      .map(g => g.length)
-      .reduce((a, c) => a + c, 0);
-    return 50 < total - unitGroups().invalid.length;
-  });
+  };
   const handleEngineInput = (inputEvent) => {
     if (inputEvent.detail.name == "mousewheel-up" || inputEvent.detail.name == "mousewheel-down") {
       inputEvent.preventDefault();
@@ -905,69 +990,39 @@ const UnitListComponent = () => {
               return createComponent(VSlot, {
                 "class": "flex-auto flex-col",
                 get children() {
+                  const unit = bzSelectedUnit();
                   return createComponent(For, {
                     get each() {
                       return Object.keys(unitGroups());
                     },
                     children: (key) => {
-                      return createComponent(VSlot, {
-                        get children() {
-                          const group = unitGroups()[key];
-                          return createComponent(Show, {
-                            get when() {
-                              return group.length && key.includes("LOC_");  // TRIX
-                              // return group.length > 0;
-                            },
-                            get children() {
-                              return createComponent(CollapsibleContainer, {
-                                get titleText() {
-                                  return bzGroupTitle(key, group.length);
-                                },
-                                "class": "w-full h-auto mb-1",
-                                headerClass: "text-xs",
-                                disableFocus: false,
-                                centerTitle: true,
-                                get initiallyCollapsed() {
-                                  // open unless another group is selected
-                                  const group = bzSelectedGroup();
-                                  if (group) return key != group;
-                                  if (key.includes("COMMAND")) return false;
-                                  if (key.includes("CIVILIAN")) return false;
-                                  if (key.includes("TRADE_ROUTE")) return true;
-                                  return startCollapsed();
-                                },
-                                // TRIX: move audio context here
-                                children: () => createComponent(AudioContextProvider, {
-                                  segment: "UnitList",
-                                  get children() {
-                                    return [(() => {
-                                      var _el$23 = _tmpl$6();
-                                      _el$23.style.setProperty("background", "rgba(77, 83, 102, 0.30)");
-                                      return _el$23;
-                                    })(), createComponent(For, {
-                                      get each() {
-                                        return group;
-                                      },
-                                      children: (unit) => createComponent(UnitListEntry, {
-                                        unit,
-                                        indentLevel: 0,
-                                        get filteredUnits() {
-                                          return searchResults();
-                                        },
-                                        get textSearch() {
-                                          return textFilter();
-                                        },
-                                        autoFocus: false,
-                                        setUnitToSelect
-                                      })
-                                    })];
-                                  }
-                                }),
-                              });
-                            }
-                          });
-                        }
-                      });
+                      return [createComponent(UnitListSection, {
+                        get initiallyCollapsed() {  // TRIX
+                          // open unless another group is selected
+                          const selected = bzSelectedGroup(unit);
+                          if (selected) return key != selected;
+                          if (key.includes("COMMAND")) return false;
+                          if (key.includes("CIVILIAN")) return false;
+                          if (key.includes("TRADE_ROUTE")) return true;
+                          return false;
+                        },
+                        get group() {
+                          return key;
+                        },
+                        get titleText() {
+                          return bzGroupTitle(key, unitGroups()[key].length);
+                        },
+                        get unitListEntries() {
+                          return unitGroups()[key];
+                        },
+                        get filteredUnits() {
+                          return searchResults();
+                        },
+                        get textSearch() {
+                          return textFilter();
+                        },
+                        setUnitToSelect
+                      })];
                     },
                   });
                 }

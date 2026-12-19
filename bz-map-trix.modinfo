@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Mod id="bz-map-trix" version="40301"
+<Mod id="bz-map-trix" version="40400"
     xmlns="ModInfo">
     <Properties>
         <Name>LOC_MOD_BZ_MAP_TRIX_NAME</Name>
-        <Version>4.3.1</Version>
+        <Version>4.4.0</Version>
         <Description>LOC_MOD_BZ_MAP_TRIX_DESCRIPTION</Description>
-        <Authors>beezany</Authors>
+        <Authors>mxscarlet</Authors>
         <URL>https://forums.civfanatics.com/resources/map-trix.31950/</URL>
         <Package>Mod</Package>
         <AffectsSavedGames>0</AffectsSavedGames>
@@ -56,9 +56,9 @@
                 <ImportFiles>
                     <Item>icons/bz-wonder-decoration.png</Item>
                     <Item>ui/bz-city-panel/panel-city-list.css</Item>
-                    <Item>ui/mini-map/bz-panel-mini-map.css</Item>
                     <Item>ui/bz-style/bz-panel-yield-banner.css</Item>
                     <Item>ui/bz-wonder-panel/panel-wonder-list.css</Item>
+                    <Item>ui/mini-map/bz-panel-mini-map.css</Item>
                     <Item>ui-next/screens/unit-list/unit-list-model.js</Item>
                     <Item>ui-next/screens/unit-list/unit-list.css</Item>
                     <Item>ui-next/screens/unit-list/unit-list.js</Item>
@@ -98,6 +98,9 @@
                     <Item>ui-next/tooltips/plot-tooltip/bz-settlement-recommendation-content.js</Item>
                     <Item>ui-next/tooltips/plot-tooltip/bz-unit-flag.js</Item>
                 </UIScripts>
+                <UpdateIcons>
+                    <Item>icons/bz-project-icons.xml</Item>
+                </UpdateIcons>
                 <UpdateText>
                     <Item>text/en_us/InGameText.xml</Item>
                     <Item locale="de_DE">text/de_DE/InGameText.xml</Item>
