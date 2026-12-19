@@ -1,7 +1,19 @@
 import UpdateGate from '/core/ui/utilities/utilities-update-gate.js';
 
+const modID = "bz-map-trix";
+function saveOption(name, value) {
+    if (!name) return value;
+    UI.setOption("user", "Mod", `${modID}.${name}`, value);
+    Configuration.getUser().saveCheckpoint();
+    return value;
+}
+function loadOption(name, defaultValue) {
+    if (!name) return void defaultValue;
+    const value = UI.getOption("user", "Mod", `${modID}.${name}`) ?? defaultValue;
+    return value;
+}
+
 class bzWonderListModel {
-    viewHidden = false;
     onWonderUpdateListener = this.onWonderUpdate.bind(this);
     onUpdate;
     updateGate = new UpdateGate(() => this.update());
@@ -12,6 +24,16 @@ class bzWonderListModel {
         complete: [],  // head: LOC_LEGACIES_COMPLETE, subhead: age name
         skipped: [],  // head: LOC_TRIUMPH_NOT_AVAILABLE
     };
+    _viewHidden = !!(loadOption("viewHiddenWonders", 0));
+    get viewHidden() {
+        return this._viewHidden;
+    }
+    set viewHidden(value) {
+        if (value === this._viewHidden) return;
+        this._viewHidden = value;
+        saveOption("viewHiddenWonders", +(value));
+        this.updateGate.call("viewHidden");
+    }
     constructor() {
         this.updateGate.call("constructor");
         // events that can change build queues or production rate
