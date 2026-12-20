@@ -139,6 +139,12 @@
 .bz-city-list-frame .fxs-scrollbar__track--vertical {
  right: -0.6666666667rem;
 }
+.bz-city-growth-turns,
+.bz-city-queue-turns,
+.bz-city-unrest-turns,
+.bz-city-connection-count {
+  width: calc(1.2em + 1.7777777778rem);
+}
 .bz-city-growth-turns {
   background-color: #80b34d66;
   border-radius: 1em;
@@ -151,24 +157,54 @@
   background-color: #99090099;
   border-radius: 1em;
 }
+.bz-city-connection-count {
+  height: 1.3333333333rem;
+}
+.bz-city-connection-count .bz-connection-count-arrow {
+  height: 1.3333333333rem;
+  width: 1.3333333333rem;
+}
+.bz-city-connection-count .bz-connection-count-arrow {
+  position: relative;
+  background-image: url(blp:reinforcementArrow);
+  background-position: center left;
+  background-repeat: no-repeat;
+  background-size: 1rem 0.777rem;
+  margin: 0 -0.5555555556rem;
+}
+.bz-city-connection-count .bz-mirror {
+  transform: scale(-1, 1);  /* mirror */
+}
+.bz-city-connection-count .bz-connection-count-edge,
 .bz-city-connection-count .bz-connection-count-bg,
 .bz-city-connection-count .bz-connection-count {
-  width: 1.5555555556rem;
+  line-height: 1.3333333333rem;
+  height: 1.3333333333rem;
+  width: 1.3333333333rem;
+  /* clip-path: circle(0.6666666667rem at center); */
+  border-radius: 50%;
+}
+.bz-city-connection-count .bz-connection-count-edge {
+  background-color: #ccc;
+}
+.bz-city-connection-count .bz-connection-count-bg,
+.bz-city-connection-count .bz-connection-count {
+  line-height: 1.1111111111rem;
+  height: 1.1111111111rem;
+  width: 1.1111111111rem;
 }
 .bz-city-connection-count .bz-connection-count-bg {
-  height: 1.3333333333rem;
-  clip-path: circle(0.7777777778rem at center);
+  background-color: #333640;
 }
-.bz-city-connection-count .bz-connection-count {
-  height: 1.5555555556rem;
-  line-height: 1.5555555556rem;
-  clip-path: inset(0.1111111111rem 0 0.1111111111rem 0);
-  border-radius: 0.7777777778rem;
+.bz-city-list-entry:focus .bz-city-connection-count.bz-count-island,
+.bz-city-list-entry:hover .bz-city-connection-count.bz-count-island,
+.bz-city-list-entry.pressed .bz-city-connection-count.bz-count-island {
+  filter: drop-shadow(0 0 0.333rem #5af);
 }
-.bz-city-connection-count.bz-count-island .bz-connection-count-bg,
 .bz-city-connection-count.bz-count-island .bz-connection-count {
-  line-height: 1.4444444444rem;
-  border: 0.0555555556rem solid #afb7cf;  /* var(--bz-color-diplomacy-fg) */
+  height: 1.2222222222rem;
+  width: 1.2222222222rem;
+  border: 0.0555555556rem solid black;
 }
 .bz-city-list-entry .bz-city-list-bg {
   border-radius: 50%;
@@ -251,7 +287,6 @@
 .bz-city-growth-turns .bz-icon,
 .bz-city-queue-turns .bz-icon,
 .bz-city-unrest-turns .bz-icon,
-.bz-city-connection-count .bz-icon,
 .bz-city-list-entry .bz-city-list-bg .bz-icon,
 .bz-city-list-entry:focus .bz-city-list-bg,
 .bz-city-list-entry:hover .bz-city-list-bg,
@@ -274,19 +309,5 @@
 .bz-city-list-entry:hover .bz-city-connection-count,
 .bz-city-list-entry.pressed .bz-city-connection-count {
   filter: drop-shadow(0 0.0555555556rem 0.0555555556rem black);
-}
-.bz-city-connection-count .bz-icon {
-  background-size: 90%;
-  filter: fxs-color-tint(#afb7cf) opacity(0.66)
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-island .bz-city-connection-count .bz-icon {
-  background-size: 90%;
-}
-.bz-city-list-entry:focus .bz-city-connection-count .bz-icon,
-.bz-city-list-entry:hover .bz-city-connection-count .bz-icon,
-.bz-city-list-entry.pressed .bz-city-connection-count .bz-icon {
-  filter: fxs-color-tint(#afb7cf) opacity(0.66)
-          drop-shadow(0 0.0555555556rem 0.0555555556rem black);
 }
 /* vim: set sw=2 et : */

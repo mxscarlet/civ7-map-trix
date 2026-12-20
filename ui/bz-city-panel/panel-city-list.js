@@ -145,7 +145,6 @@ class bzCityListPanel extends MinimapSubpanel {
             entry.appendChild(stats);
             function turnCounter(style, turns, progress) {
                 const column = document.createElement("div");
-                column.style.width = "calc(1.2em + 1.7777777778rem)";  // two digits
                 column.classList.value = `${style} flex items-center justify-center`;
                 // numeric count
                 const count = document.createElement("div");
@@ -226,37 +225,47 @@ class bzCityListPanel extends MinimapSubpanel {
             // connections
             const conn = document.createElement("div");
             Databind.classToggle(conn, "hidden", "!!{{entry.queueIcon}}");
-            conn.classList.value = "bz-city-list-connections flex items-center relative";
-            function connectionCounter(style, n, tooltip, color, isIsland) {
+            conn.classList.value = "bz-city-list-connections flex";
+            function connectionCounter(style, n, tooltip, color, tint) {
                 const column = document.createElement("div");
-                column.style.width = "calc(1.2em + 1.7777777778rem)";  // match width
-                column.classList.value = `${style} flex items-center justify-center`;
-                // const width = "calc(1.2em + 0.6666666667rem)";  // pill width
-                Databind.classToggle(column, "bz-count-island", isIsland);
+                column.classList.value = `${style} flex justify-center items-center`;
+                // left arrow
+                const countLeft = document.createElement("div");
+                countLeft.classList.value = "bz-connection-count-arrow bz-mirror";
+                Databind.style(countLeft, "filter", tint);
+                column.appendChild(countLeft);
+                // edge
+                const countEdge = document.createElement("div");
+                countEdge.classList.value = "bz-connection-count-edge relative z-1";
+                Databind.style(countEdge, "filter", tint);
+                column.appendChild(countEdge);
+                // right arrow
+                const countRight = document.createElement("div");
+                countRight.classList.value = "bz-connection-count-arrow";
+                Databind.style(countRight, "filter", tint);
+                column.appendChild(countRight);
                 // background
                 const countBG = document.createElement("div");
-                countBG.classList.value = "bz-connection-count-bg text-center absolute";
-                // countBG.style.width = width;
-                Databind.style(countBG, "background-color", color);
+                countBG.classList.value = "bz-connection-count-bg absolute z-1";
                 column.appendChild(countBG);
                 // numeric count
                 const count = document.createElement("div");
                 count.classList.value =
-                    "bz-connection-count text-center absolute font-body-xs";
-                // count.style.width = width;
-                // Databind.style(count, "background-color", color);
+                    "bz-connection-count text-center absolute font-body-xs z-1";
+                Databind.style(count, "background-color", color);
                 Databind.value(count, n);
                 Databind.tooltip(count, tooltip);
                 column.appendChild(count);
                 return column;
             }
             const connections = connectionCounter(
-                "bz-city-connection-count mx-1",
+                "bz-city-connection-count relative mx-1",
                 "entry.connections.length",
                 "entry.connectionsTooltip",
-                "entry.continent.rgba",
-                "entry.isIsland",
+                "entry.geoColor",
+                "entry.continent.tint",
             );
+            Databind.classToggle(connections, "bz-count-island", "entry.isIsland");
             conn.appendChild(connections);
             stats.appendChild(conn);
             // unrest and razing

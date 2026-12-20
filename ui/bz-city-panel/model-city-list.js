@@ -113,11 +113,14 @@ class bzCityListModel {
         for (const [index, type] of [...types].entries()) {
             const info = GameInfo.Continents.lookup(type);
             const name = Locale.compose(info.Description || "LOC_TERM_NONE");
-            const color = CONTINENT_COLORS[index] ?? 0x55ff00ff;
+            const color = CONTINENT_COLORS[index] ?? 0x66ff00ff;
             const srgb = Color.convertToSRGB(color);
+            // adjust color intensity
+            srgb.a = [0x44, 0x99, 0x66, 0x77, 0x55, 0x99][index];
             const rgba = srgbToHex(srgb);
             const rgb = srgbToHex({ ...srgb, a: null });
-            const tint = `fxs-color-tint(${rgb})`;
+            const tint =
+                `fxs-color-tint(${rgb}) sepia(0.5) brightness(${2.5 * srgb.a / 255})`;
             const continent = { index, type, name, color, srgb, rgba, rgb, tint };
             this._continents.set(type, continent);
         }
@@ -180,13 +183,11 @@ class bzCityListModel {
         );
         const continentType = GameplayMap.getContinentType(location.x, location.y);
         const continent = this.continents.get(continentType);
+        const geoColor = isIsland ? "#369" : continent.rgba;
         const geoTooltip = [continent.name, islandTooltip, distantLandsTooltip]
             .filter(s => s).join(Locale.compose(" {LOC_PLOT_DIVIDER_DOT} "));
         const connections = (city.getConnectedCities() ?? [])
             .map(id => Cities.get(id)).filter(c => c != null);
-        const connectionsIcon = isIsland ?
-            "blp:unitflag_cog" :
-            "blp:focus_trade_flaticon";
         const connectionsTooltip = [
             geoTooltip,
             Locale.compose(
@@ -230,8 +231,9 @@ class bzCityListModel {
             "Yield_Cities";
         // compile entry
         const entry = {
-            city, id, owner, localId, icon, name, isCapital, isTown, location, continent,
-            isIsland, isDistantLands, connections, connectionsIcon, connectionsTooltip,
+            city, id, owner, localId, icon, name, isCapital, isTown,
+            location, continent, isIsland, isDistantLands, geoColor,
+            connections, connectionsTooltip,
             population, isGrowing, growthTurns, growthProgress, hasDamage,
             hasPantheon, pantheons, majorityReligion, urbanReligion, ruralReligion,
             isRazing, hasUnrest, unrestTurns, unrestTooltip,
