@@ -201,11 +201,6 @@
 .bz-city-list-entry.pressed .bz-city-connection-count.bz-count-island {
   filter: drop-shadow(0 0 0.333rem #5af);
 }
-.bz-city-connection-count.bz-count-island .bz-connection-count {
-  height: 1.2222222222rem;
-  width: 1.2222222222rem;
-  border: 0.0555555556rem solid black;
-}
 .bz-city-list-entry .bz-city-list-bg {
   border-radius: 50%;
   background-color: #333640;

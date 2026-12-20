@@ -183,7 +183,10 @@ class bzCityListModel {
         );
         const continentType = GameplayMap.getContinentType(location.x, location.y);
         const continent = this.continents.get(continentType);
-        const geoColor = isIsland ? "#369" : continent.rgba;
+        const islandColor = "#369";
+        const islandTint = `fxs-color-tint(${islandColor}) brightness(1.333)`;
+        const geoColor = isIsland ? islandColor : continent.rgba;
+        const geoTint = isIsland ? islandTint : continent.tint;
         const geoTooltip = [continent.name, islandTooltip, distantLandsTooltip]
             .filter(s => s).join(Locale.compose(" {LOC_PLOT_DIVIDER_DOT} "));
         const connections = (city.getConnectedCities() ?? [])
@@ -232,8 +235,8 @@ class bzCityListModel {
         // compile entry
         const entry = {
             city, id, owner, localId, icon, name, isCapital, isTown,
-            location, continent, isIsland, isDistantLands, geoColor,
-            connections, connectionsTooltip,
+            location, continent, isIsland, isDistantLands,
+            geoColor, geoTint, geoTooltip, connections, connectionsTooltip,
             population, isGrowing, growthTurns, growthProgress, hasDamage,
             hasPantheon, pantheons, majorityReligion, urbanReligion, ruralReligion,
             isRazing, hasUnrest, unrestTurns, unrestTooltip,

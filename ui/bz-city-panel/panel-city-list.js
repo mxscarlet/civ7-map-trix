@@ -226,13 +226,13 @@ class bzCityListPanel extends MinimapSubpanel {
             const conn = document.createElement("div");
             Databind.classToggle(conn, "hidden", "!!{{entry.queueIcon}}");
             conn.classList.value = "bz-city-list-connections flex";
-            function connectionCounter(style, n, tooltip, color, tint) {
+            function connectionCounter(style, n, tooltip, color, tint, geo) {
                 const column = document.createElement("div");
                 column.classList.value = `${style} flex justify-center items-center`;
                 // left arrow
                 const countLeft = document.createElement("div");
                 countLeft.classList.value = "bz-connection-count-arrow bz-mirror";
-                Databind.style(countLeft, "filter", tint);
+                Databind.style(countLeft, "filter", geo);
                 column.appendChild(countLeft);
                 // edge
                 const countEdge = document.createElement("div");
@@ -242,7 +242,7 @@ class bzCityListPanel extends MinimapSubpanel {
                 // right arrow
                 const countRight = document.createElement("div");
                 countRight.classList.value = "bz-connection-count-arrow";
-                Databind.style(countRight, "filter", tint);
+                Databind.style(countRight, "filter", geo);
                 column.appendChild(countRight);
                 // background
                 const countBG = document.createElement("div");
@@ -262,8 +262,9 @@ class bzCityListPanel extends MinimapSubpanel {
                 "bz-city-connection-count relative mx-1",
                 "entry.connections.length",
                 "entry.connectionsTooltip",
-                "entry.geoColor",
+                "entry.continent.rgba",
                 "entry.continent.tint",
+                "entry.geoTint",
             );
             Databind.classToggle(connections, "bz-count-island", "entry.isIsland");
             conn.appendChild(connections);
