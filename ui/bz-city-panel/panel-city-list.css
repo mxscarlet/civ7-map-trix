@@ -151,9 +151,24 @@
   background-color: #99090099;
   border-radius: 1em;
 }
-.bz-city-connection-count .bz-count-pill {
+.bz-city-connection-count .bz-connection-count-bg,
+.bz-city-connection-count .bz-connection-count {
+  width: 1.5555555556rem;
+}
+.bz-city-connection-count .bz-connection-count-bg {
+  height: 1.3333333333rem;
+  clip-path: circle(0.7777777778rem at center);
+}
+.bz-city-connection-count .bz-connection-count {
+  height: 1.5555555556rem;
+  line-height: 1.5555555556rem;
+  clip-path: inset(0.1111111111rem 0 0.1111111111rem 0);
+  border-radius: 0.7777777778rem;
+}
+.bz-city-connection-count.bz-count-island .bz-connection-count-bg,
+.bz-city-connection-count.bz-count-island .bz-connection-count {
+  line-height: 1.4444444444rem;
   border: 0.0555555556rem solid #afb7cf;  /* var(--bz-color-diplomacy-fg) */
-  border-radius: 1em;
 }
 .bz-city-list-entry .bz-city-list-bg {
   border-radius: 50%;

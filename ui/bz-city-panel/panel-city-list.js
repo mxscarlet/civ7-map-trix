@@ -226,32 +226,37 @@ class bzCityListPanel extends MinimapSubpanel {
             // connections
             const conn = document.createElement("div");
             Databind.classToggle(conn, "hidden", "!!{{entry.queueIcon}}");
-            conn.classList.value = "bz-city-list-connections flex items-center";
-            function connectionCounter(style, n, color, _isIsland) {
-                // TODO: new island indicator
+            conn.classList.value = "bz-city-list-connections flex items-center relative";
+            function connectionCounter(style, n, tooltip, color, isIsland) {
                 const column = document.createElement("div");
                 column.style.width = "calc(1.2em + 1.7777777778rem)";  // match width
                 column.classList.value = `${style} flex items-center justify-center`;
-                const pill = document.createElement("div");
-                pill.classList.value = "bz-count-pill px-1\\.25";
-                Databind.style(pill, "background-color", color);
-                column.appendChild(pill);
+                // const width = "calc(1.2em + 0.6666666667rem)";  // pill width
+                Databind.classToggle(column, "bz-count-island", isIsland);
+                // background
+                const countBG = document.createElement("div");
+                countBG.classList.value = "bz-connection-count-bg text-center absolute";
+                // countBG.style.width = width;
+                Databind.style(countBG, "background-color", color);
+                column.appendChild(countBG);
                 // numeric count
                 const count = document.createElement("div");
-                count.classList.value = "text-center";
-                count.style.width = "1.2em";  // two digits
+                count.classList.value =
+                    "bz-connection-count text-center absolute font-body-xs";
+                // count.style.width = width;
+                // Databind.style(count, "background-color", color);
                 Databind.value(count, n);
-                pill.appendChild(count);
-                // TODO: arrows
+                Databind.tooltip(count, tooltip);
+                column.appendChild(count);
                 return column;
             }
             const connections = connectionCounter(
                 "bz-city-connection-count mx-1",
                 "entry.connections.length",
+                "entry.connectionsTooltip",
                 "entry.continent.rgba",
                 "entry.isIsland",
             );
-            Databind.tooltip(connections, "entry.connectionsTooltip");
             conn.appendChild(connections);
             stats.appendChild(conn);
             // unrest and razing

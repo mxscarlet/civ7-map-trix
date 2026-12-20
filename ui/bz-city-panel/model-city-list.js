@@ -116,9 +116,9 @@ class bzCityListModel {
             const color = CONTINENT_COLORS[index] ?? 0x55ff00ff;
             const srgb = Color.convertToSRGB(color);
             const rgba = srgbToHex(srgb);
-            const rgbx = srgbToHex({ ...srgb, a: 0x55 });
             const rgb = srgbToHex({ ...srgb, a: null });
-            const continent = { index, type, name, color, srgb, rgba, rgbx, rgb };
+            const tint = `fxs-color-tint(${rgb})`;
+            const continent = { index, type, name, color, srgb, rgba, rgb, tint };
             this._continents.set(type, continent);
         }
     }
