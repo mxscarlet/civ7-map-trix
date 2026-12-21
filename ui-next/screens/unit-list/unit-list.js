@@ -633,26 +633,30 @@ const UnitListEntry = (props) => {
   })];
 };
 const UnitListSection = (props) => {
-  const BATCH_SIZE = 6;  // render entries in batches to reduce lag
-  const [visibleCount, setVisibleCount] = createSignal(0);
+  // render entries in batches to reduce lag
+  const PRIME = props.isFirstGroup ? 21 : 1;  // first batch size
+  const FETCH = props.isFirstGroup ? 6 : 3;  // subsequent batch size
+  const PAUSE = 9;  // frames before fetching more batches
+  const [visibleLimit, setVisibleLimit] = createSignal(0);
   const [isCollapsed, setIsCollapsed] = createSignal(false);
-  const total = props.unitListEntries.length;
+  const packedTotal = props.unitListEntries
+    .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
   // TRIX: only show sections with titles (not "packed" or "invalid")
-  const isVisible = total != 0 && props.group.includes("LOC_");
+  const isVisible = packedTotal != 0 && props.group.includes("LOC_");
   createEffect(() => {
     const collapsed = isCollapsed();
     let frame;
-    let count = 0;
-    setVisibleCount(0);
+    let limit = Math.min(PRIME, packedTotal);
+    setVisibleLimit(limit);
     const revealNextBatch = () => {
-      count = Math.min(count + BATCH_SIZE, total);
-      setVisibleCount(count);
-      if (count < total) {
+      limit = Math.min(limit + FETCH, packedTotal);
+      setVisibleLimit(limit);
+      if (limit < packedTotal) {
         frame = window.requestAnimationFrame(revealNextBatch);
       }
     };
     if (isVisible && !collapsed) {
-      frame = window.requestAnimationFrame(revealNextBatch);
+      frame = delayByFrame(revealNextBatch, PAUSE);
     }
     onCleanup(() => {
       if (frame !== void 0) {
@@ -696,7 +700,9 @@ const UnitListSection = (props) => {
                     },
                     children: (unit, index) => createComponent(Show, {
                       get when() {
-                        return index() < visibleCount();
+                        const visible = props.unitListEntries.slice(0, index())
+                          .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
+                        return visible < visibleLimit();
                       },
                       get children() {
                         return createComponent(UnitListEntry, {
@@ -990,7 +996,17 @@ const UnitListComponent = () => {
               return createComponent(VSlot, {
                 "class": "flex-auto flex-col",
                 get children() {
+                  // selected group key
                   const unit = bzSelectedUnit();
+                  const selectedGroup = bzSelectedGroup(unit);
+                  const firstGroup = (() => {
+                    // first visible group key
+                    if (selectedGroup) return selectedGroup;  // selected, or
+                    const first = Object.entries(unitGroups())
+                      .find(([_, group]) => group.length);
+                    if (first) return first[0];  // first non-empty, or
+                    return Object.keys(unitGroups())[0];  // first listed
+                  })();
                   return createComponent(For, {
                     get each() {
                       return Object.keys(unitGroups());
@@ -999,8 +1015,7 @@ const UnitListComponent = () => {
                       return [createComponent(UnitListSection, {
                         get initiallyCollapsed() {  // TRIX
                           // open unless another group is selected
-                          const selected = bzSelectedGroup(unit);
-                          if (selected) return key != selected;
+                          if (selectedGroup) return key != selectedGroup;
                           if (key.includes("COMMAND")) return false;
                           if (key.includes("CIVILIAN")) return false;
                           if (key.includes("TRADE_ROUTE")) return true;
@@ -1008,6 +1023,12 @@ const UnitListComponent = () => {
                         },
                         get group() {
                           return key;
+                        },
+                        get isFirstGroup() {
+                          return key == firstGroup;
+                        },
+                        get isSelectedGroup() {
+                          return key == selectedGroup;
                         },
                         get titleText() {
                           return bzGroupTitle(key, unitGroups()[key].length);
@@ -1048,7 +1069,16 @@ const UnitListComponent = () => {
 };
 const UnitListPanel = ComponentRegistry.register({
   name: "UnitList",
-  createInstance: UnitListComponent
+  createInstance: UnitListComponent,
+  images: [
+    "blp:Action_Delete",
+    "blp:Action_Heal",
+    "blp:Action_Skip",
+    "blp:Action_Sleep",
+    "blp:Action_Wake",
+    "blp:hud_turn-timer",
+    "blp:turn_icon",
+  ],
 });
 defineLegacyComponent("panel-unit-list", {
   classNames: ["relative", "unit-list-panel"],
