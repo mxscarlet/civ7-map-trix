@@ -675,7 +675,7 @@ const UnitListSection = (props) => {
         setVisibleLimit(limit);
       }
       if (limit < packedTotal) {
-        request = delayByFrame(fetchUnits, 2);
+        request = window.requestAnimationFrame(fetchUnits);
       }
     };
     if (isVisible && isOpen()) {
