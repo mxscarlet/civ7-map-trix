@@ -70,6 +70,8 @@ const bzTagTypes = (tag) => GameInfo.TypeTags
     .filter(e => e.Tag == tag).map(e => Game.getHash(e.Type));
 const bzTraderTypes = new Set(bzTagTypes("UNIT_CLASS_TRADE_ROUTE"));
 
+const BZ_VISIBLE_ROWS = 23;  // rows visible with standard scaling
+
 const CORE_CLASS_SORT_ORDER = {
   LOC_UNIT_CLASS_MILITARY: 0,
   LOC_UNIT_CLASS_SUPPORT: 1,
@@ -636,31 +638,26 @@ const UnitListEntry = (props) => {
 const UnitListSection = (props) => {
   // unit tracking
   const units = new Set();
-  props.unitListEntries.forEach(e => {
+  props.sectionUnits.forEach(e => {
     units.add(e.id.id);
     e.packedUnits.forEach(u => units.add(u.id));
   });
-  const isUnitInSection = (localID) => {
-    // returns null when no valid unit is selected
-    if (localID == null) return null;
-    return units.has(localID);
-  }
+  // returns null when no valid unit is selected
+  const isUnitInSection = (localID) => localID == null ? null : units.has(localID);
   const packedTotal = units.size;
   // selection tracking
   const [selectedUnit, setSelectedUnit] = createSignal(UI.Player.getHeadSelectedUnit());
   const [isSectionSelected, setIsSectionSelected] =
     createSignal(isUnitInSection(selectedUnit()?.id));
   // collapsible state
-  const isInternalSection = !props.section.includes("LOC_");  // "invalid" or "packed"
-  const isVisible = packedTotal != 0 && !isInternalSection;  // nonempty, valid sections
   const isCommander = props.section.includes("COMMAND");  // command units
   const isTradeRoute = props.section.includes("TRADE_ROUTE");  // trade units
   const [isOpen, setIsOpen] = createSignal(isSectionSelected() ?? !isTradeRoute);
   // progressive rendering to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
-  let limit;
+  let limit = 0;
   createEffect(() => {
-    let quick = limit != null || (isSectionSelected() ?? isCommander);
+    let quick = limit != 0 || (isSectionSelected() ?? isCommander);
     const PRIME = quick ? 24 : 1;  // first batch size
     const FETCH = quick ? 12 : 6;  // subsequent batch size
     let request;
@@ -678,10 +675,10 @@ const UnitListSection = (props) => {
         request = window.requestAnimationFrame(fetchUnits);
       }
     };
-    if (isVisible && isOpen()) {
+    if (isOpen()) {
       request = window.requestAnimationFrame(fetchUnits);
     } else {
-      limit = Math.min(limit ?? 0, packedTotal);
+      limit = Math.min(limit, packedTotal);
       setVisibleLimit(limit);
     }
     onCleanup(() => {
@@ -708,65 +705,58 @@ const UnitListSection = (props) => {
       return props.titleText;
     },
     get children() {
-      return createComponent(Show, {
-        get when() {
-          return isVisible;
+      const isSelected = isSectionSelected();
+      return createComponent(bzCollapsibleContainer, {
+        get titleText() {
+          return props.titleText;
         },
+        "class": "w-full h-auto mb-1",
+        headerClass: "text-xs",
+        disableFocus: false,
+        centerTitle: true,
+        get initiallyCollapsed() {  // TRIX
+          if (isSelected != null) return !isSelected;
+          return !isOpen();
+        },
+        onToggleCollapsed: (isCollapsed) => setIsOpen(!isCollapsed),
+        // TRIX: move audio context here
+        children: () => createComponent(AudioContextProvider, {
+          segment: "UnitList",
           get children() {
-            const isSelected = isSectionSelected();
-            return createComponent(bzCollapsibleContainer, {
-              get titleText() {
-                return props.titleText;
+            return [(() => {
+              var _el$23 = _tmpl$6();
+              _el$23.style.setProperty("background", "rgba(77, 83, 102, 0.30)");
+              return _el$23;
+            })(), createComponent(For, {
+              get each() {
+                return props.sectionUnits;
               },
-              "class": "w-full h-auto mb-1",
-              headerClass: "text-xs",
-              disableFocus: false,
-              centerTitle: true,
-              get initiallyCollapsed() {  // TRIX
-                if (isSelected != null) return !isSelected;
-                return !isOpen();
-              },
-              onToggleCollapsed: (isCollapsed) => setIsOpen(!isCollapsed),
-              // TRIX: move audio context here
-              children: () => createComponent(AudioContextProvider, {
-                segment: "UnitList",
+              children: (unit, index) => createComponent(Show, {
+                get when() {
+                  const visible = props.sectionUnits.slice(0, index())
+                    .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
+                  return visible < visibleLimit() ||
+                    unit.id.id == selectedUnit()?.id;
+                },
                 get children() {
-                  return [(() => {
-                    var _el$23 = _tmpl$6();
-                    _el$23.style.setProperty("background", "rgba(77, 83, 102, 0.30)");
-                    return _el$23;
-                  })(), createComponent(For, {
-                    get each() {
-                      return props.unitListEntries;
+                  return createComponent(UnitListEntry, {
+                    unit,
+                    indentLevel: 0,
+                    get filteredUnits() {
+                      return props.filteredUnits;
                     },
-                    children: (unit, index) => createComponent(Show, {
-                      get when() {
-                        const visible = props.unitListEntries.slice(0, index())
-                          .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
-                        return visible < visibleLimit() ||
-                          unit.id.id == selectedUnit()?.id;
-                      },
-                      get children() {
-                        return createComponent(UnitListEntry, {
-                          unit,
-                          indentLevel: 0,
-                          get filteredUnits() {
-                            return props.filteredUnits;
-                          },
-                          get textSearch() {
-                            return props.textSearch;
-                          },
-                          get setUnitToSelect() {
-                            return props.setUnitToSelect;
-                          }
-                        });
-                      }
-                    })
-                  })];
+                    get textSearch() {
+                      return props.textSearch;
+                    },
+                    get setUnitToSelect() {
+                      return props.setUnitToSelect;
+                    }
+                  });
                 }
               })
-            });
+            })];
           }
+        })
       });
     }
   });
@@ -833,19 +823,24 @@ const UnitListComponent = () => {
       section.sort(sortUnits);
     }
     const consolidateSections = (cluster, size) => {
-      const total = Object.values(cluster)
-        .map(key => sections[key]?.length ?? 0)
+      // merge sections if the whole cluster is within a given size
+      const sectionSize = (s) => (s ?? [])
+        .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
+      // domain-specific section titles
+      const keys = Object.entries(cluster).filter(e => e[0] != "base").map(e => e[1]);
+      const clusterSize = keys
+        .map(key => sectionSize(sections[key]))
         .reduce((a, c) => a + c, 0);
-      if (size < total) return;
-      for (const key of Object.values(cluster)) {
-        if (key == cluster.base) continue;
+      if (size < clusterSize) return;  // too big to fit
+      for (const key of keys) {
+        if (key == cluster.base) continue;  // base key is also used as a domain
         sections[cluster.base].push(...sections[key] ?? []);
         sections[key] = [];
       }
     }
-    // 20 units is about a screenful
-    consolidateSections(BZ_COMMAND_SECTIONS, 20 - sections.packed.length);
-    consolidateSections(BZ_MILITARY_SECTIONS, 20);
+    // merge domains if they all fit in one screenful (minus header)
+    consolidateSections(BZ_COMMAND_SECTIONS, BZ_VISIBLE_ROWS - 1);
+    consolidateSections(BZ_MILITARY_SECTIONS, BZ_VISIBLE_ROWS - 1);
     return sections;
   });
   const handleEngineInput = (inputEvent) => {
@@ -1025,30 +1020,38 @@ const UnitListComponent = () => {
               return createComponent(VSlot, {
                 "class": "flex-auto flex-col",
                 get children() {
-                  // selected section key
-                  const sections = unitSections();
+                  // get visible sections
+                  const sections = new Map(
+                    Object.entries(unitSections())
+                    // only include nonempty sections with proper titles
+                    .filter(([key, section]) => section.length && key.includes("LOC_"))
+                  );
+                  // create all sections
                   return createComponent(For, {
                     get each() {
-                      return Object.keys(sections);
+                      return [...sections.keys()];
                     },
                     children: (key) => {
                       return [createComponent(UnitListSection, {
                         get startTime() {
                           return startTime;
                         },
+                        get sections() {
+                          return sections;
+                        },
                         get section() {
                           return key;
                         },
                         get titleText() {
                           if (bzShowingDebug) {
-                            const count = sections[key]
+                            const count = sections.get(key)
                               .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
                             return bzSectionTitle(key, count);
                           }
                           return bzSectionTitle(key);
                         },
-                        get unitListEntries() {
-                          return sections[key];
+                        get sectionUnits() {
+                          return sections.get(key);
                         },
                         get filteredUnits() {
                           return searchResults();
@@ -1085,13 +1088,18 @@ const UnitListPanel = ComponentRegistry.register({
   name: "UnitList",
   createInstance: UnitListComponent,
   images: [
+    // unit-list
     "blp:Action_Delete",
     "blp:Action_Heal",
+    "blp:Action_Move",
     "blp:Action_Skip",
     "blp:Action_Sleep",
     "blp:Action_Wake",
     "blp:hud_turn-timer",
     "blp:turn_icon",
+    // bz-collapsible-container
+    "blp:base_component-arrow",
+    "blp:base_minitab-endcap",
   ],
 });
 defineLegacyComponent("panel-unit-list", {
