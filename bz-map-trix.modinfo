@@ -86,6 +86,7 @@
                     <Item>ui/options/editors/bz-editor-keyboard-mapping.js</Item>
                     <Item>ui/options/bz-map-trix-options.js</Item>
                     <Item>ui/options/mod-options.js</Item>
+                    <Item>ui-next/screens/unit-list/bz-collapsible-container.js</Item>
                     <Item>ui-next/tooltips/plot-tooltip/components/bz-alerts.js</Item>
                     <Item>ui-next/tooltips/plot-tooltip/components/bz-treasure-convoy-section.js</Item>
                     <Item>ui-next/tooltips/plot-tooltip/components/bz-unique-quarter-section.js</Item>
