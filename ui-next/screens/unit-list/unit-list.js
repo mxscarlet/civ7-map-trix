@@ -634,68 +634,67 @@ const UnitListEntry = (props) => {
   })];
 };
 const UnitListSection = (props) => {
+  // unit tracking
   const units = new Set();
   props.unitListEntries.forEach(e => {
     units.add(e.id.id);
     e.packedUnits.forEach(u => units.add(u.id));
   });
-  const getSelectionState = (localID) => {
+  const isUnitInSection = (localID) => {
+    // returns null when no valid unit is selected
     if (localID == null) return null;
     return units.has(localID);
   }
-  // render entries in batches to reduce lag
-  const [visibleLimit, setVisibleLimit] = createSignal(0);
+  const packedTotal = units.size;
+  // selection tracking
   const [selectedUnit, setSelectedUnit] = createSignal(UI.Player.getHeadSelectedUnit());
   const [isSectionSelected, setIsSectionSelected] =
-    createSignal(getSelectionState(selectedUnit()?.id));
-  const isTradeRoute = props.group.includes("TRADE_ROUTE");
+    createSignal(isUnitInSection(selectedUnit()?.id));
+  // collapsible state
+  const isInternalSection = !props.group.includes("LOC_");  // "invalid" or "packed"
+  const isVisible = packedTotal != 0 && !isInternalSection;  // nonempty, valid groups
+  const isCommander = props.group.includes("COMMAND");  // command units
+  const isTradeRoute = props.group.includes("TRADE_ROUTE");  // trade units
   const [isOpen, setIsOpen] = createSignal(isSectionSelected() ?? !isTradeRoute);
-  const packedTotal = units.size;
-  console.warn(`TRIX SECTION ${Locale.compose(props.group)} ${packedTotal} ${isSectionSelected()}`);
-  // TRIX: only show sections with titles (not "packed" or "invalid")
-  const isVisible = packedTotal != 0 && props.group.includes("LOC_");
+  // progressive rendering to reduce lag
+  const [visibleLimit, setVisibleLimit] = createSignal(0);
   let limit;
   createEffect(() => {
-    let quick = limit != null || isSectionSelected() || props.isFirstGroup;
-    console.warn(`TRIX QUICK ${Locale.compose(props.group)} ${quick} LIMIT ${limit != null} 1ST ${props.isFirstGroup}`);
+    let quick = limit != null || (isSectionSelected() ?? isCommander);
     const PRIME = quick ? 24 : 1;  // first batch size
     const FETCH = quick ? 12 : 6;  // subsequent batch size
-    let frame;
+    let request;
     const fetchUnits = () => {
-      if (limit == null) {
+      if (!limit) {
         // prime the list
         limit = Math.min(PRIME, packedTotal);
         setVisibleLimit(limit);
-        console.warn(`TRIX PRIME ${Locale.compose(props.group)} ${PRIME} ${visibleLimit()} ${packedTotal}`);
       } else if (props.startTime < performance.now()) {
         // wait until animate-in-fade has time to finish
         limit = Math.min(limit + FETCH, packedTotal);
         setVisibleLimit(limit);
-        // console.warn(`TRIX FETCH ${Locale.compose(props.group)} ${FETCH} ${visibleLimit()} ${packedTotal}`);
       }
       if (limit < packedTotal) {
-        frame = delayByFrame(fetchUnits, 2);
+        request = delayByFrame(fetchUnits, 2);
       }
     };
     if (isVisible && isOpen()) {
-      console.warn(`TRIX START ${Locale.compose(props.group)} ${limit}`);
-      frame = window.requestAnimationFrame(fetchUnits);
+      request = window.requestAnimationFrame(fetchUnits);
     } else {
       limit = Math.min(limit ?? 0, packedTotal);
-      console.warn(`TRIX LIMIT ${Locale.compose(props.group)} ${limit}`);
       setVisibleLimit(limit);
     }
     onCleanup(() => {
-      if (frame !== void 0) {
-        window.cancelAnimationFrame(frame);
+      if (request != null) {
+        window.cancelAnimationFrame(request);
       }
     });
   });
   const onUnitSelect = (id) => {
     if (!id || !ComponentID.isValid(id)) id == null;
-    const state = getSelectionState(id?.id);
-    if (state != null) setIsOpen(state);
-    setIsSectionSelected(state);
+    const inSection = isUnitInSection(id?.id);
+    if (inSection != null) setIsOpen(inSection);
+    setIsSectionSelected(inSection);
     setSelectedUnit(id);
   }
   onMount(() => {
@@ -727,10 +726,7 @@ const UnitListSection = (props) => {
                 if (isSelected != null) return !isSelected;
                 return !isOpen();
               },
-              onToggleCollapsed: (isCollapsed) => {
-                console.warn(`TRIX TOGGLE ${props.group} ${isCollapsed}`);
-                setIsOpen(!isCollapsed)
-              },
+              onToggleCollapsed: (isCollapsed) => setIsOpen(!isCollapsed),
               // TRIX: move audio context here
               children: () => createComponent(AudioContextProvider, {
                 segment: "UnitList",
@@ -1043,16 +1039,13 @@ const UnitListComponent = () => {
                         get group() {
                           return key;
                         },
-                        get isFirstGroup() {
-                          // is this the first non-empty group?
-                          const first = Object.entries(groups)
-                            .find(([_, group]) => group.length);
-                          if (first) return key == first[0];
-                          // is this the first listed group?
-                          return key == Object.keys(groups)[0];
-                        },
                         get titleText() {
-                          return bzGroupTitle(key, groups[key].length);
+                          if (bzShowingDebug) {
+                            const count = groups[key]
+                              .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
+                            return bzGroupTitle(key, count);
+                          }
+                          return bzGroupTitle(key);
                         },
                         get unitListEntries() {
                           return groups[key];
