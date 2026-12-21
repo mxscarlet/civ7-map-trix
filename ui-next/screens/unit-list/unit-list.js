@@ -634,21 +634,32 @@ const UnitListEntry = (props) => {
   })];
 };
 const UnitListSection = (props) => {
+  const units = new Set();
+  props.unitListEntries.forEach(e => {
+    units.add(e.id.id);
+    e.packedUnits.forEach(u => units.add(u.id));
+  });
+  const getSelectionState = (localID) => {
+    if (localID == null) return null;
+    return units.has(localID);
+  }
   // render entries in batches to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
-  const [isCollapsed, setIsCollapsed] = createSignal(props.initiallyCollapsed);
-  const packedTotal = props.unitListEntries
-    .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
-  console.warn(`TRIX SECTION ${Locale.compose(props.group)} ${packedTotal}`);
+  const [selectedUnit, setSelectedUnit] = createSignal(UI.Player.getHeadSelectedUnit());
+  const [isSectionSelected, setIsSectionSelected] =
+    createSignal(getSelectionState(selectedUnit()?.id));
+  const isTradeRoute = props.group.includes("TRADE_ROUTE");
+  const [isOpen, setIsOpen] = createSignal(isSectionSelected() ?? !isTradeRoute);
+  const packedTotal = units.size;
+  console.warn(`TRIX SECTION ${Locale.compose(props.group)} ${packedTotal} ${isSectionSelected()}`);
   // TRIX: only show sections with titles (not "packed" or "invalid")
   const isVisible = packedTotal != 0 && props.group.includes("LOC_");
   let limit;
   createEffect(() => {
-    let quick = limit != null || props.isFirstGroup;
+    let quick = limit != null || isSectionSelected() || props.isFirstGroup;
     console.warn(`TRIX QUICK ${Locale.compose(props.group)} ${quick} LIMIT ${limit != null} 1ST ${props.isFirstGroup}`);
     const PRIME = quick ? 24 : 1;  // first batch size
-    const FETCH = quick ? 6 : 6;  // subsequent batch size
-    const collapsed = isCollapsed();
+    const FETCH = quick ? 12 : 6;  // subsequent batch size
     let frame;
     const fetchUnits = () => {
       if (limit == null) {
@@ -660,13 +671,13 @@ const UnitListSection = (props) => {
         // wait until animate-in-fade has time to finish
         limit = Math.min(limit + FETCH, packedTotal);
         setVisibleLimit(limit);
-        console.warn(`TRIX FETCH ${Locale.compose(props.group)} ${FETCH} ${visibleLimit()} ${packedTotal}`);
+        // console.warn(`TRIX FETCH ${Locale.compose(props.group)} ${FETCH} ${visibleLimit()} ${packedTotal}`);
       }
       if (limit < packedTotal) {
         frame = delayByFrame(fetchUnits, 2);
       }
     };
-    if (isVisible && !collapsed) {
+    if (isVisible && isOpen()) {
       console.warn(`TRIX START ${Locale.compose(props.group)} ${limit}`);
       frame = window.requestAnimationFrame(fetchUnits);
     } else {
@@ -680,6 +691,19 @@ const UnitListSection = (props) => {
       }
     });
   });
+  const onUnitSelect = (id) => {
+    if (!id || !ComponentID.isValid(id)) id == null;
+    const state = getSelectionState(id?.id);
+    if (state != null) setIsOpen(state);
+    setIsSectionSelected(state);
+    setSelectedUnit(id);
+  }
+  onMount(() => {
+    UnitSelection.onRaise.on(onUnitSelect);
+    onCleanup(() => {
+      UnitSelection.onRaise.off(onUnitSelect);
+    });
+  });
   return createComponent(VSlot, {
     get name() {
       return props.titleText;
@@ -690,6 +714,7 @@ const UnitListSection = (props) => {
           return isVisible;
         },
           get children() {
+            const isSelected = isSectionSelected();
             return createComponent(bzCollapsibleContainer, {
               get titleText() {
                 return props.titleText;
@@ -699,11 +724,12 @@ const UnitListSection = (props) => {
               disableFocus: false,
               centerTitle: true,
               get initiallyCollapsed() {  // TRIX
-                return props.initiallyCollapsed;
+                if (isSelected != null) return !isSelected;
+                return !isOpen();
               },
               onToggleCollapsed: (isCollapsed) => {
                 console.warn(`TRIX TOGGLE ${props.group} ${isCollapsed}`);
-                setIsCollapsed(isCollapsed)
+                setIsOpen(!isCollapsed)
               },
               // TRIX: move audio context here
               children: () => createComponent(AudioContextProvider, {
@@ -722,7 +748,7 @@ const UnitListSection = (props) => {
                         const visible = props.unitListEntries.slice(0, index())
                           .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
                         return visible < visibleLimit() ||
-                          unit.id.id == props.selectedUnit?.id;
+                          unit.id.id == selectedUnit()?.id;
                       },
                       get children() {
                         return createComponent(UnitListEntry, {
@@ -826,23 +852,6 @@ const UnitListComponent = () => {
     consolidateGroups(BZ_MILITARY_GROUPS, 20);
     return groups;
   });
-  const bzGetSelectedGroup = (id) => {
-    const unit = id && model.findUnit(id.id, model.data.units);
-    if (!unit) return;
-    for (const [key, group] of Object.entries(unitGroups())) {
-      if (group.find(u => u.id.id == unit.id.id)) {
-        if (key == "packed") {
-          const army = model.findArmy(unit.armyId.id, model.data.armies);
-          return bzGetSelectedGroup(army.commanderId);
-        }
-        return key;
-      }
-    }
-  };
-  const [bzSelectedUnit, bzSetSelectedUnit] =
-    createSignal(UI.Player.getHeadSelectedUnit());
-  const [bzSelectedGroup, bzSetSelectedGroup] =
-    createSignal(bzGetSelectedGroup(UI.Player.getHeadSelectedUnit()));
   const handleEngineInput = (inputEvent) => {
     if (inputEvent.detail.name == "mousewheel-up" || inputEvent.detail.name == "mousewheel-down") {
       inputEvent.preventDefault();
@@ -858,13 +867,9 @@ const UnitListComponent = () => {
     }
     return;
   };
-  const onUnitSelect = (id) => {
+  const onUnitSelect = () => {
     if (IsControllerActive()) {
       onClose();
-    }
-    if (id && ComponentID.isValid(id)) {
-      bzSetSelectedUnit(id);
-      bzSetSelectedGroup(bzGetSelectedGroup(id));
     }
   };
   let hasPoppedContext = false;
@@ -1025,49 +1030,32 @@ const UnitListComponent = () => {
                 "class": "flex-auto flex-col",
                 get children() {
                   // selected group key
-                  const selectedGroup = bzSelectedGroup();
-                  const firstGroup = (() => {
-                    // first visible group key
-                    if (selectedGroup) return selectedGroup;  // selected, or
-                    const first = Object.entries(unitGroups())
-                      .find(([_, group]) => group.length);
-                    if (first) return first[0];  // first non-empty, or
-                    return Object.keys(unitGroups())[0];  // first listed
-                  })();
+                  const groups = unitGroups();
                   return createComponent(For, {
                     get each() {
-                      return Object.keys(unitGroups());
+                      return Object.keys(groups);
                     },
                     children: (key) => {
                       return [createComponent(UnitListSection, {
-                        get initiallyCollapsed() {  // TRIX
-                          // open unless another group is selected
-                          if (selectedGroup) return key != selectedGroup;
-                          if (key.includes("COMMAND")) return false;
-                          if (key.includes("CIVILIAN")) return false;
-                          if (key.includes("TRADE_ROUTE")) return true;
-                          return false;
-                        },
                         get startTime() {
                           return startTime;
                         },
                         get group() {
                           return key;
                         },
-                        get selectedUnit() {
-                          return bzSelectedUnit();
-                        },
                         get isFirstGroup() {
-                          return key == firstGroup;
-                        },
-                        get isSelectedGroup() {
-                          return key == selectedGroup;
+                          // is this the first non-empty group?
+                          const first = Object.entries(groups)
+                            .find(([_, group]) => group.length);
+                          if (first) return key == first[0];
+                          // is this the first listed group?
+                          return key == Object.keys(groups)[0];
                         },
                         get titleText() {
-                          return bzGroupTitle(key, unitGroups()[key].length);
+                          return bzGroupTitle(key, groups[key].length);
                         },
                         get unitListEntries() {
-                          return unitGroups()[key];
+                          return groups[key];
                         },
                         get filteredUnits() {
                           return searchResults();
