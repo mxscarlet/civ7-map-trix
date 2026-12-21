@@ -81,13 +81,13 @@ const BZ_DOMAIN_SORT_ORDER = {
   DOMAIN_AIR: 1,
   DOMAIN_SEA: 2
 };
-const BZ_COMMAND_GROUPS = {
+const BZ_COMMAND_SECTIONS = {
   base: "LOC_UNIT_LIST_COMMANDER_TITLE",
   DOMAIN_LAND: "LOC_UNIT_LIST_COMMANDER_TITLE",
   DOMAIN_AIR: "{LOC_PEDIA_PAGEGROUP_COMMAND_UNITS_NAME} • {LOC_TAG_UNIT_CLASS_AIRCRAFT}",
   DOMAIN_SEA: "{LOC_PEDIA_PAGEGROUP_COMMAND_UNITS_NAME} • {LOC_TAG_UNIT_CLASS_NAVAL}",
 };
-const BZ_MILITARY_GROUPS = {
+const BZ_MILITARY_SECTIONS = {
   base: "LOC_UNIT_CLASS_MILITARY",
   DOMAIN_LAND: "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_LAND}",
   DOMAIN_AIR: "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_AIRCRAFT}",
@@ -272,7 +272,7 @@ const UnitListEntry = (props) => {
   });
   return [(() => {
     var _el$3 = _tmpl$8();
-    // TRIX: move this to CollapsibleContainer, one per group
+    // TRIX: move this to CollapsibleContainer, one per section
     // insert(_el$3, createComponent(AudioContextProvider, {
     //   segment: "UnitList",
     //   get children() {
@@ -651,10 +651,10 @@ const UnitListSection = (props) => {
   const [isSectionSelected, setIsSectionSelected] =
     createSignal(isUnitInSection(selectedUnit()?.id));
   // collapsible state
-  const isInternalSection = !props.group.includes("LOC_");  // "invalid" or "packed"
-  const isVisible = packedTotal != 0 && !isInternalSection;  // nonempty, valid groups
-  const isCommander = props.group.includes("COMMAND");  // command units
-  const isTradeRoute = props.group.includes("TRADE_ROUTE");  // trade units
+  const isInternalSection = !props.section.includes("LOC_");  // "invalid" or "packed"
+  const isVisible = packedTotal != 0 && !isInternalSection;  // nonempty, valid sections
+  const isCommander = props.section.includes("COMMAND");  // command units
+  const isTradeRoute = props.section.includes("TRADE_ROUTE");  // trade units
   const [isOpen, setIsOpen] = createSignal(isSectionSelected() ?? !isTradeRoute);
   // progressive rendering to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
@@ -782,8 +782,8 @@ const UnitListComponent = () => {
   };
   const localPlayerID = useLocalPlayerId();  // TRIX
   const bzShowingDebug = createMemo(() => UI.isDebugPlotInfoVisible());
-  const unitGroups = createMemo(() => {
-    const groups = {
+  const unitSections = createMemo(() => {
+    const sections = {
       LOC_UNIT_LIST_COMMANDER_TITLE: [],
       "{LOC_PEDIA_PAGEGROUP_COMMAND_UNITS_NAME} • {LOC_TAG_UNIT_CLASS_AIRCRAFT}": [],
       "{LOC_PEDIA_PAGEGROUP_COMMAND_UNITS_NAME} • {LOC_TAG_UNIT_CLASS_NAVAL}": [],
@@ -808,45 +808,45 @@ const UnitListComponent = () => {
       if (!filter(unit, searchResults(), textFilter())) continue;
       if (!unitIsValid(unit)) {
         if (unit.armyId?.owner == localPlayerID()) {
-          groups.packed.push(unit);
+          sections.packed.push(unit);
         } else {
-          groups.invalid.push(unit);
+          sections.invalid.push(unit);
         }
       } else if (unit.isCommander) {
         const domain = unit.bzDomain;
-        const key = BZ_COMMAND_GROUPS[domain] ?? BZ_COMMAND_GROUPS.base;
-        groups[key].push(unit);
+        const key = BZ_COMMAND_SECTIONS[domain] ?? BZ_COMMAND_SECTIONS.base;
+        sections[key].push(unit);
       } else if (unit.coreClass == "LOC_UNIT_CLASS_MILITARY") {
         const domain = unit.bzDomain;
-        const key = BZ_MILITARY_GROUPS[domain] ?? BZ_MILITARY_GROUPS.base;
-        groups[key].push(unit);
+        const key = BZ_MILITARY_SECTIONS[domain] ?? BZ_MILITARY_SECTIONS.base;
+        sections[key].push(unit);
       } else if (unit.coreClass == "LOC_UNIT_CLASS_SUPPORT") {
-        groups.LOC_UNIT_CLASS_SUPPORT.push(unit);
+        sections.LOC_UNIT_CLASS_SUPPORT.push(unit);
       } else if (bzTraderTypes.has(unit.type)) {
-        groups.LOC_COMMERCE_TRADE_ROUTES_TITLE.push(unit);
+        sections.LOC_COMMERCE_TRADE_ROUTES_TITLE.push(unit);
       } else {
-        groups.LOC_UNIT_CLASS_CIVILIAN.push(unit);
+        sections.LOC_UNIT_CLASS_CIVILIAN.push(unit);
       }
     }
-    // sort groups before merging small clusters
-    for (const group of Object.values(groups)) {
-      group.sort(sortUnits);
+    // sort sections before merging small clusters
+    for (const section of Object.values(sections)) {
+      section.sort(sortUnits);
     }
-    const consolidateGroups = (cluster, size) => {
+    const consolidateSections = (cluster, size) => {
       const total = Object.values(cluster)
-        .map(key => groups[key]?.length ?? 0)
+        .map(key => sections[key]?.length ?? 0)
         .reduce((a, c) => a + c, 0);
       if (size < total) return;
       for (const key of Object.values(cluster)) {
         if (key == cluster.base) continue;
-        groups[cluster.base].push(...groups[key] ?? []);
-        groups[key] = [];
+        sections[cluster.base].push(...sections[key] ?? []);
+        sections[key] = [];
       }
     }
     // 20 units is about a screenful
-    consolidateGroups(BZ_COMMAND_GROUPS, 20 - groups.packed.length);
-    consolidateGroups(BZ_MILITARY_GROUPS, 20);
-    return groups;
+    consolidateSections(BZ_COMMAND_SECTIONS, 20 - sections.packed.length);
+    consolidateSections(BZ_MILITARY_SECTIONS, 20);
+    return sections;
   });
   const handleEngineInput = (inputEvent) => {
     if (inputEvent.detail.name == "mousewheel-up" || inputEvent.detail.name == "mousewheel-down") {
@@ -1017,7 +1017,7 @@ const UnitListComponent = () => {
             reserveSpace: true,
             useProxy: true,
             get children() {
-              const bzGroupTitle = (key, count) => {
+              const bzSectionTitle = (key, count) => {
                 const title = Locale.stylize(key);
                 if (!bzShowingDebug()) return title;
                 return Locale.compose("LOC_BZ_PARENTHESIS", title, count);
@@ -1025,30 +1025,30 @@ const UnitListComponent = () => {
               return createComponent(VSlot, {
                 "class": "flex-auto flex-col",
                 get children() {
-                  // selected group key
-                  const groups = unitGroups();
+                  // selected section key
+                  const sections = unitSections();
                   return createComponent(For, {
                     get each() {
-                      return Object.keys(groups);
+                      return Object.keys(sections);
                     },
                     children: (key) => {
                       return [createComponent(UnitListSection, {
                         get startTime() {
                           return startTime;
                         },
-                        get group() {
+                        get section() {
                           return key;
                         },
                         get titleText() {
                           if (bzShowingDebug) {
-                            const count = groups[key]
+                            const count = sections[key]
                               .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
-                            return bzGroupTitle(key, count);
+                            return bzSectionTitle(key, count);
                           }
-                          return bzGroupTitle(key);
+                          return bzSectionTitle(key);
                         },
                         get unitListEntries() {
-                          return groups[key];
+                          return sections[key];
                         },
                         get filteredUnits() {
                           return searchResults();
