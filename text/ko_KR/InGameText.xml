@@ -19,17 +19,11 @@
         <Replace Tag="LOC_BZ_IMPROVEMENT_FOR_RESOURCE" Language="ko_KR">
             <Text>건설 필요 {1_icon} {2_name}</Text>
         </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_DISCOVERY" Language="ko_KR">
-            <Text>발견물</Text>
-        </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_INDEPENDENT" Language="ko_KR">
             <Text>독립 세력</Text>
         </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_TOWN_CENTER" Language="ko_KR">
             <Text>도심부</Text>
-        </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_URBAN_VACANT" Language="ko_KR">
-            <Text>빈 시가지</Text>
         </Replace>
         <Replace Tag="LOC_OPTIONS_BZ_COMLENS_NONE" Language="ko_KR">
             <Text>없음</Text>
@@ -75,9 +69,6 @@
         </Replace>
         <Replace Tag="LOC_OPTIONS_GROUP_BZ_MODS" Language="ko_KR">
             <Text>trixie의 다양한 모드</Text>
-        </Replace>
-        <Replace Tag="LOC_STATE_BZ_UNIQUE" Language="ko_KR">
-            <Text>특유</Text>
         </Replace>
         <Replace Tag="LOC_UI_KBM_MAPPING_OPEN_BZ_SETTLEMENTS" Language="ko_KR">
             <Text>정착지 열기</Text>

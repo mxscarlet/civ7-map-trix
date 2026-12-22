@@ -19,11 +19,6 @@
         <Replace Tag="LOC_BZ_IMPROVEMENT_FOR_RESOURCE" Language="fr_FR">
             <Text>Nécessite {1_icon} {2_name}</Text>
         </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_DISCOVERY" Language="fr_FR">
-            <Text>Découverte|Découvertes</Text>
-            <Gender>feminine</Gender>
-            <Plurality>1|2</Plurality>
-        </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_INDEPENDENT" Language="fr_FR">
             <Text>Indépendant|Indépendante|Indépendants|Indépendantes</Text>
             <Gender>masculine|feminine|masculine|feminine</Gender>
@@ -33,9 +28,6 @@
             <Text>Centre-ville|Centres-villes</Text>
             <Gender>masculine</Gender>
             <Plurality>1|2</Plurality>
-        </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_URBAN_VACANT" Language="fr_FR">
-            <Text>District vacant</Text>
         </Replace>
         <Replace Tag="LOC_OPTIONS_BZ_COMLENS_NONE" Language="fr_FR">
             <Text>Aucun</Text>
@@ -81,11 +73,6 @@
         </Replace>
         <Replace Tag="LOC_OPTIONS_GROUP_BZ_MODS" Language="fr_FR">
             <Text>mods de Trixie</Text>
-        </Replace>
-        <Replace Tag="LOC_STATE_BZ_UNIQUE" Language="fr_FR">
-            <Text>Exclusif|Exclusive|Exclusifs|Exclusives</Text>
-            <Gender>masculine|feminine|masculine|feminine</Gender>
-            <Plurality>1|1|2|2</Plurality>
         </Replace>
         <Replace Tag="LOC_UI_KBM_MAPPING_OPEN_BZ_SETTLEMENTS" Language="fr_FR">
             <Text>Ouvrir Colonies</Text>

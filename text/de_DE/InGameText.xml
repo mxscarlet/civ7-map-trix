@@ -19,17 +19,11 @@
         <Replace Tag="LOC_BZ_IMPROVEMENT_FOR_RESOURCE" Language="de_DE">
             <Text>Benötigt {1_icon} {2_name}</Text>
         </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_DISCOVERY" Language="de_DE">
-            <Text>Entdeckung</Text>
-        </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_INDEPENDENT" Language="de_DE">
             <Text>Unabhängig</Text>
         </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_TOWN_CENTER" Language="de_DE">
             <Text>Stadtzentrum</Text>
-        </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_URBAN_VACANT" Language="de_DE">
-            <Text>Freier Bezirk</Text>
         </Replace>
         <Replace Tag="LOC_OPTIONS_BZ_COMLENS_NONE" Language="de_DE">
             <Text>Keiner</Text>
@@ -75,9 +69,6 @@
         </Replace>
         <Replace Tag="LOC_OPTIONS_GROUP_BZ_MODS" Language="de_DE">
             <Text>Trixies mods</Text>
-        </Replace>
-        <Replace Tag="LOC_STATE_BZ_UNIQUE" Language="de_DE">
-            <Text>Einzigartig</Text>
         </Replace>
         <Replace Tag="LOC_UI_KBM_MAPPING_OPEN_BZ_SETTLEMENTS" Language="de_DE">
             <Text>Siedlungen öffnen</Text>

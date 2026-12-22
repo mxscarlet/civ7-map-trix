@@ -19,17 +19,11 @@
         <Replace Tag="LOC_BZ_IMPROVEMENT_FOR_RESOURCE" Language="zh_Hant_HK">
             <Text>需建造 {1_icon} {2_name}</Text>
         </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_DISCOVERY" Language="zh_Hant_HK">
-            <Text>發現</Text>
-        </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_INDEPENDENT" Language="zh_Hant_HK">
             <Text>獨立勢力</Text>
         </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_TOWN_CENTER" Language="zh_Hant_HK">
             <Text>城鎮中心</Text>
-        </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_URBAN_VACANT" Language="zh_Hant_HK">
-            <Text>空置區</Text>
         </Replace>
         <Replace Tag="LOC_OPTIONS_BZ_COMLENS_NONE" Language="zh_Hant_HK">
             <Text>無</Text>
@@ -75,9 +69,6 @@
         </Replace>
         <Replace Tag="LOC_OPTIONS_GROUP_BZ_MODS" Language="zh_Hant_HK">
             <Text>trixie 系列模組</Text>
-        </Replace>
-        <Replace Tag="LOC_STATE_BZ_UNIQUE" Language="zh_Hant_HK">
-            <Text>獨特</Text>
         </Replace>
         <Replace Tag="LOC_UI_KBM_MAPPING_OPEN_BZ_SETTLEMENTS" Language="zh_Hant_HK">
             <Text>開啟聚落</Text>

@@ -19,17 +19,11 @@
         <Replace Tag="LOC_BZ_IMPROVEMENT_FOR_RESOURCE" Language="pl_PL">
             <Text>Wymaga {1_icon} {2_name}</Text>
         </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_DISCOVERY" Language="pl_PL">
-            <Text>Odkrycie</Text>
-        </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_INDEPENDENT" Language="pl_PL">
             <Text>Niezależne</Text>
         </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_TOWN_CENTER" Language="pl_PL">
             <Text>Centrum miasta</Text>
-        </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_URBAN_VACANT" Language="pl_PL">
-            <Text>Pusty dystrykt</Text>
         </Replace>
         <Replace Tag="LOC_OPTIONS_BZ_COMLENS_NONE" Language="pl_PL">
             <Text>Brak</Text>
@@ -75,9 +69,6 @@
         </Replace>
         <Replace Tag="LOC_OPTIONS_GROUP_BZ_MODS" Language="pl_PL">
             <Text>mody trixie</Text>
-        </Replace>
-        <Replace Tag="LOC_STATE_BZ_UNIQUE" Language="pl_PL">
-            <Text>Unikalne</Text>
         </Replace>
         <Replace Tag="LOC_UI_KBM_MAPPING_OPEN_BZ_SETTLEMENTS" Language="pl_PL">
             <Text>Otwórz osiedla</Text>

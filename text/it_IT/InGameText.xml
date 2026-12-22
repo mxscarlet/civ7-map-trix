@@ -19,17 +19,11 @@
         <Replace Tag="LOC_BZ_IMPROVEMENT_FOR_RESOURCE" Language="it_IT">
             <Text>Richiede {1_icon} {2_name}</Text>
         </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_DISCOVERY" Language="it_IT">
-            <Text>Scoperta</Text>
-        </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_INDEPENDENT" Language="it_IT">
             <Text>Indipendente</Text>
         </Replace>
         <Replace Tag="LOC_DISTRICT_BZ_TOWN_CENTER" Language="it_IT">
             <Text>Centro Cittadino</Text>
-        </Replace>
-        <Replace Tag="LOC_DISTRICT_BZ_URBAN_VACANT" Language="it_IT">
-            <Text>Distretto Vacante</Text>
         </Replace>
         <Replace Tag="LOC_OPTIONS_BZ_COMLENS_NONE" Language="it_IT">
             <Text>Nessuno</Text>
@@ -75,9 +69,6 @@
         </Replace>
         <Replace Tag="LOC_OPTIONS_GROUP_BZ_MODS" Language="it_IT">
             <Text>mod di Trixie</Text>
-        </Replace>
-        <Replace Tag="LOC_STATE_BZ_UNIQUE" Language="it_IT">
-            <Text>Unico</Text>
         </Replace>
         <Replace Tag="LOC_UI_KBM_MAPPING_OPEN_BZ_SETTLEMENTS" Language="it_IT">
             <Text>Apri Insediamenti</Text>
