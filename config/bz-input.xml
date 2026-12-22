@@ -2,11 +2,11 @@
 <Database>
     <InputActions>
         <Replace ActionId="bz-capital-city" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CAPITAL_CITY" Description="LOC_UI_KBM_MAPPING_CAPITAL_CITY_TT" />
-        <Replace ActionId="open-bz-lens-panel" DeviceType="Keyboard" Name="LOC_UI_TOGGLE_LENS_PANEL" Description="LOC_UI_TOGGLE_LENS_PANEL" />
-        <Replace ActionId="open-bz-map-search" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_MAP_SEARCH" Description="LOC_UI_KBM_MAPPING_MAP_SEARCH_TT" />
-        <Replace ActionId="open-bz-city-panel" DeviceType="Keyboard" Name="LOC_UI_TOGGLE_BZ_CITY_LIST_PANEL" Description="LOC_UI_TOGGLE_BZ_CITY_LIST_PANEL" />
-        <Replace ActionId="open-bz-units-panel" DeviceType="Keyboard" Name="LOC_UI_TOGGLE_UNIT_LIST_PANEL" Description="LOC_UI_TOGGLE_UNIT_LIST_PANEL" />
-        <Replace ActionId="open-bz-wonder-panel" DeviceType="Keyboard" Name="LOC_UI_TOGGLE_BZ_WONDER_LIST_PANEL" Description="LOC_UI_TOGGLE_BZ_WONDER_LIST_PANEL" />
+        <Replace ActionId="open-bz-lens-panel" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_LENS_PANEL_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_LENS_PANEL_BZ" />
+        <Replace ActionId="open-bz-map-search" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_MAP_SEARCH_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_MAP_SEARCH_BZ" />
+        <Replace ActionId="open-bz-city-panel" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_CITY_LIST_PANEL_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_CITY_LIST_PANEL_BZ" />
+        <Replace ActionId="open-bz-units-panel" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_UNIT_LIST_PANEL_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_UNIT_LIST_PANEL_BZ" />
+        <Replace ActionId="open-bz-wonder-panel" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_WONDER_LIST_PANEL_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_WONDER_LIST_PANEL_BZ" />
         <Replace ActionId="toggle-fxs-default-lens" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_LENS_DEFAULT_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_LENS_DEFAULT_BZ" />
         <Replace ActionId="toggle-fxs-settler-lens" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_LENS_SETTLER_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_LENS_SETTLER_BZ" />
         <Replace ActionId="toggle-fxs-continent-lens" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_LENS_CONTINENT_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_LENS_CONTINENT_BZ" />
@@ -15,7 +15,7 @@
         <Replace ActionId="toggle-fxs-discovery-lens" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_LENS_DISCOVERY_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_LENS_DISCOVERY_BZ" />
         <Replace ActionId="toggle-bz-commander-lens" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_LENS_COMMANDER_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_LENS_COMMANDER_BZ" />
         <Replace ActionId="toggle-bz-religion-lens" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_LENS_RELIGION_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_LENS_RELIGION_BZ" />
-        <Replace ActionId="toggle-fxs-conquest-layer" DeviceType="Keyboard" Name="LOC_UI_MINI_MAP_CONQUEST" Description="LOC_UI_MINI_MAP_CONQUEST_TOOLTIP" />
+        <Replace ActionId="toggle-fxs-conquest-layer" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_BZ_CONQUEST" Description="LOC_UI_KBM_MAPPING_TOGGLE_BZ_CONQUEST" />
         <Replace ActionId="toggle-bz-discovery-layer" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_BZ_DISCOVERY_ICONS" Description="LOC_UI_KBM_MAPPING_TOGGLE_BZ_DISCOVERY_ICONS_TT" />
         <Replace ActionId="toggle-bz-culture-borders-layer" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_BZ_BORDERS" Description="LOC_UI_KBM_MAPPING_TOGGLE_BZ_BORDERS_TT" />
         <Replace ActionId="toggle-bz-city-borders-layer" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_BZ_CITY_BORDERS" Description="LOC_UI_KBM_MAPPING_TOGGLE_BZ_CITY_BORDERS_TT" />
@@ -23,7 +23,7 @@
         <Replace ActionId="toggle-bz-religion-layer" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_BZ_RELIGION_ICONS" Description="LOC_UI_KBM_MAPPING_TOGGLE_BZ_RELIGION_ICONS_TT" />
         <Replace ActionId="toggle-bz-route-layer" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_BZ_ROUTE_LAYER" Description="LOC_UI_KBM_MAPPING_TOGGLE_BZ_ROUTE_LAYER_TT" />
         <Replace ActionId="toggle-bz-terrain-layer" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_BZ_TERRAIN_LAYER" Description="LOC_UI_KBM_MAPPING_TOGGLE_BZ_TERRAIN_LAYER_TT" />
-        <Replace ActionId="toggle-bz-wonder-layer" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_BZ_WONDER_LAYER" Description="LOC_UI_KBM_MAPPING_TOGGLE_BZ_WONDER_LAYER_TT" />
+        <Replace ActionId="toggle-bz-wonder-layer" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_BZ_WONDER_ICONS" Description="LOC_UI_KBM_MAPPING_TOGGLE_BZ_WONDER_ICONS" />
     </InputActions>
     <InputContextConstraints>
         <Replace ActionId="bz-capital-city" ContextId="Dual"/>
