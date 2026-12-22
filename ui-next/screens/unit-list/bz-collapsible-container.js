@@ -79,10 +79,7 @@ function bzCollapsibleContainerComponent(props) {
   function onContainerSelected(data) {
     if (!props.list || data.detail?.list != props.list) return;
     const section = data.detail.section;
-    if (section) {
-      setIsCollapsed(section != props.section);
-      props.onToggleCollapsed?.(isCollapsed());
-    }
+    if (section) setIsCollapsed(section != props.section);
   };
   onMount(() => {
     window.addEventListener("bz-collapsible-container-select", onContainerSelected);

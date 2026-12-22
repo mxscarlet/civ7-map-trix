@@ -195,6 +195,10 @@ const UnitListModel = () => {
       if (index < 0 || !unit) return;
       setUnitListData("units", index, { bzSelected: data.selected });
     }
+    function bzUpdateArmy(data) {
+      console.warn(`TRIX UPDATE-ARMY ${JSON.stringify(data)}`);
+      // TODO
+    }
     const events = [
       // More specific updates
       ["UnitMovementPointsChanged", updateMovement],
@@ -211,8 +215,8 @@ const UnitListModel = () => {
       // If we can create a more targeted update for these, we should do that.
       ["UnitAddedToMap", onUpdate],
       ["UnitRemovedFromMap", onUpdate],
-      ["UnitAddedToArmy", updateMovement],  // TRIX
-      ["UnitRemovedFromArmy", updateMovement],  // TRIX
+      ["UnitAddedToArmy", bzUpdateArmy],  // TRIX
+      ["UnitRemovedFromArmy", bzUpdateArmy],  // TRIX
     ];
     events.forEach((event) => engine.on(event[0], event[1]));
     onCleanup(() => {

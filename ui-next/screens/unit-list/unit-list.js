@@ -634,57 +634,32 @@ const UnitListSection = (props) => {
   const isLargeSection = !isCommander && BZ_VISIBLE_ROWS < packedTotal;
   const defaultOpenState = !isLargeSection && !isTradeRoute;
   const [isOpen, setIsOpen] = createSignal(isSectionSelected() ?? defaultOpenState);
+  const [isToggled, setIsToggled] = createSignal(false);
   // progressive rendering to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
-  let ticks = 0;
-  let settleTime = performance.now() + 500;
-  // let settleTime = performance.now() + 250;
-  let limit = 0;
+  let limit = null;
   createEffect(() => {
     const effectStart = performance.now();
-    const animationTime = effectStart < props.animationTime ?
-      props.animationTime : effectStart + 1000;
-    // console.warn(`TRIX TIMER ${Locale.compose(props.section)} EFFECT ${Math.ceil(animationTime - effectStart)}`);
+    const UNIT_WAIT = bzArmyTrix ? 750 : 500;
+    const unitWait = isToggled() || effectStart < props.animationTime ?  0 : UNIT_WAIT;
+    const waitTime = Math.max(props.animationTime, effectStart + unitWait);
+    // const PRIME = isOpen() && !unitWait ? BZ_VISIBLE_ROWS : 0;
+    const PRIME = isOpen() ? BZ_VISIBLE_ROWS : 0;
     let request;
     const fetchUnits = () => {
-      ++ticks;
-      if (limit == 0) {
-        ticks = 0;
+      if (limit == null) {
         // prime the list with a creenful of each section
-        const PRIME = BZ_VISIBLE_ROWS;
-        // const PRIME = Math.ceil(BZ_VISIBLE_ROWS / 4);
-        // const PRIME = 3;
         limit = Math.min(PRIME, packedTotal);
-        setVisibleLimit(limit);
-      } else if (performance.now() < settleTime) {
-        // wait for unit animations to settle
-      } else if (performance.now() < animationTime) {
-        settleTime = performance.now() + 500;
-        // settleTime = performance.now() + 250;
-        console.warn(`TRIX TICKS ${Locale.compose(props.section)} ${ticks}`);
-        ticks = 0;
-        // const FETCH = BZ_VISIBLE_ROWS;
-        // const FETCH = Math.ceil(BZ_VISIBLE_ROWS / 2);
-        // const FETCH = Math.ceil(BZ_VISIBLE_ROWS / 4);
-        const FETCH = Math.ceil(BZ_VISIBLE_ROWS / 6);
-        // const FETCH = 5;
-        limit = Math.min(limit + FETCH, packedTotal);
-        setVisibleLimit(limit);
+        if (limit) setVisibleLimit(limit);
+      } else if (performance.now() < waitTime) {
+        // wait for unit animations to finish
       } else {
-        // console.warn(`TRIX FINISH ${Locale.compose(props.section)} ${ticks}`);
         limit = packedTotal;
         setVisibleLimit(limit);
       }
-      if (limit < packedTotal) {
-        request = delayByFrame(fetchUnits);
-      }
+      if (limit < packedTotal) request = delayByFrame(fetchUnits);
     };
-    if (isOpen()) {
-      request = window.requestAnimationFrame(fetchUnits);
-    } else {
-      limit = Math.min(limit, packedTotal);
-      setVisibleLimit(limit);
-    }
+    request = delayByFrame(fetchUnits);
     onCleanup(() => {
       if (request != null) {
         window.cancelAnimationFrame(request);
@@ -734,7 +709,10 @@ const UnitListSection = (props) => {
           if (isSelected != null) return !isSelected;
           return !isOpen();
         },
-        onToggleCollapsed: (isCollapsed) => setIsOpen(!isCollapsed),
+        onToggleCollapsed: (isCollapsed) => {
+          setIsOpen(!isCollapsed);
+          setIsToggled(true);
+        },
         // TRIX: move audio context here
         children: () => createComponent(AudioContextProvider, {
           segment: "UnitList",
@@ -855,8 +833,8 @@ const UnitListComponent = () => {
       }
     }
     // merge domains if they all fit in one screenful (minus header)
-    consolidateSections(BZ_COMMAND_SECTIONS, 100);  // TODO: BZ_VISIBLE_ROWS - 1);
-    consolidateSections(BZ_MILITARY_SECTIONS, 100);  // TODO: BZ_VISIBLE_ROWS - 1);
+    consolidateSections(BZ_COMMAND_SECTIONS, BZ_VISIBLE_ROWS - 1);
+    consolidateSections(BZ_MILITARY_SECTIONS, BZ_VISIBLE_ROWS - 1);
     return sections;
   });
   const handleEngineInput = (inputEvent) => {
@@ -939,7 +917,7 @@ const UnitListComponent = () => {
   });
   let animationTime = null;
   onMount(() => {
-    animationTime = performance.now() + 275;
+    animationTime = performance.now() + 275;  // TODO: time constants
     window.addEventListener(InputEngineEventName, captureEngineInput, true);
     window.addEventListener(NavigateInputEventName, onNavigate, true);
     window.addEventListener(SocialPanelOpenEventName, onClose);
