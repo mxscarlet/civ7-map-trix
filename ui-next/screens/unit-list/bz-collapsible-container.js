@@ -76,7 +76,7 @@ function bzCollapsibleContainerComponent(props) {
     setIsCollapsed((value) => !value);
     props.onToggleCollapsed?.(isCollapsed());
   }
-  function onSectionSelected(data) {
+  function onContainerSelected(data) {
     if (!props.list || data.detail?.list != props.list) return;
     const section = data.detail.section;
     if (section) {
@@ -85,9 +85,9 @@ function bzCollapsibleContainerComponent(props) {
     }
   };
   onMount(() => {
-    window.addEventListener("bz-collapsible-section-selected", onSectionSelected);
+    window.addEventListener("bz-collapsible-container-select", onContainerSelected);
     onCleanup(() => {
-      window.removeEventListener("bz-collapsible-section-selected", onSectionSelected);
+      window.removeEventListener("bz-collapsible-container-select", onContainerSelected);
     });
   });
   const mergedProps = mergeProps({

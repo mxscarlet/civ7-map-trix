@@ -698,7 +698,7 @@ const UnitListSection = (props) => {
       setIsOpen(inSection);
       if (inSection) {
         // dispatch selection to the collapsible container
-        window.dispatchEvent(new CustomEvent("bz-collapsible-section-selected", {
+        window.dispatchEvent(new CustomEvent("bz-collapsible-container-select", {
           detail: { list: "bz-unit-list", section: props.section }
         }));
       }
