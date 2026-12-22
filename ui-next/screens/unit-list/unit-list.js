@@ -633,18 +633,16 @@ const UnitListSection = (props) => {
   const isTradeRoute = props.section.includes("TRADE_ROUTE");  // trade units
   const isLargeSection = !isCommander && BZ_VISIBLE_ROWS < packedTotal;
   const defaultOpenState = !isLargeSection && !isTradeRoute;
-  const [isOpen, setIsOpen] = createSignal(isSectionSelected() ?? defaultOpenState);
-  const [isToggled, setIsToggled] = createSignal(false);
+  const initiallyOpen = isSectionSelected() ?? defaultOpenState;
   // progressive rendering to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
   let limit = null;
   createEffect(() => {
     const effectStart = performance.now();
     const UNIT_WAIT = bzArmyTrix ? 750 : 500;
-    const unitWait = isToggled() || effectStart < props.animationTime ?  0 : UNIT_WAIT;
+    const unitWait = effectStart < props.animationTime ?  0 : UNIT_WAIT;
     const waitTime = Math.max(props.animationTime, effectStart + unitWait);
-    // const PRIME = isOpen() && !unitWait ? BZ_VISIBLE_ROWS : 0;
-    const PRIME = isOpen() ? BZ_VISIBLE_ROWS : 0;
+    const PRIME = initiallyOpen ? BZ_VISIBLE_ROWS : 0;
     let request;
     const fetchUnits = () => {
       if (limit == null) {
@@ -670,7 +668,6 @@ const UnitListSection = (props) => {
     if (!id || !ComponentID.isValid(id)) id == null;
     const inSection = isUnitInSection(id?.id);
     if (inSection != null) {
-      setIsOpen(inSection);
       if (inSection) {
         // dispatch selection to the collapsible container
         window.dispatchEvent(new CustomEvent("bz-collapsible-container-select", {
@@ -707,11 +704,7 @@ const UnitListSection = (props) => {
         get initiallyCollapsed() {  // TRIX
           const isSelected = isSectionSelected();
           if (isSelected != null) return !isSelected;
-          return !isOpen();
-        },
-        onToggleCollapsed: (isCollapsed) => {
-          setIsOpen(!isCollapsed);
-          setIsToggled(true);
+          return !initiallyOpen;
         },
         // TRIX: move audio context here
         children: () => createComponent(AudioContextProvider, {
