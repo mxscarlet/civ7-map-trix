@@ -1,4 +1,16 @@
 /* TRIX */
+.bz-collapsible-transition {
+  transition-property: all;
+  transition-duration: 0.25s;  /* open slowly */
+  transition-timing-function: ease-out;
+}
+.bz-collapsible-closed {
+  transform: translateY(-50%) scaleY(0);
+  height: 0;
+  opacity: 0;
+  transition-duration: 0s;  /* close quickly */
+}
+
 .bz-unit-list-panel .scroll-area_track.mx-2 {
   margin-left: 0;
   margin-right: -0.8888888889rem;

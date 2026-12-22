@@ -106,12 +106,17 @@ function bzCollapsibleContainerComponent(props) {
         }));
       }
     }), null);
+    const list = document.createElement("div");
+    list.className = "bz-collapsible-transition";
+    insert(list, props.children, null);
     insert(_el$6, createComponent(Show, {
       get when() {
-        return !isCollapsed();
+        // return !isCollapsed();
+        return true;  // TRIX
       },
       get children() {
-        return props.children;
+        list.classList.toggle("bz-collapsible-closed", isCollapsed());
+        return list;
       }
     }), null);
     createRenderEffect((_p$) => {
