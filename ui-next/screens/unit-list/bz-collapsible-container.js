@@ -106,19 +106,26 @@ function bzCollapsibleContainerComponent(props) {
         }));
       }
     }), null);
+    // insert(_el$6, createComponent(Show, {
+    //   get when() {
+    //     return !isCollapsed();
+    //   },
+    //   get children() {
+    //     return props.children;
+    //   }
+    // }), null);
+    // TRIX: replace Show component with a class toggle effect
     const list = document.createElement("div");
     list.className = "bz-collapsible-transition";
     insert(list, props.children, null);
-    insert(_el$6, createComponent(Show, {
-      get when() {
-        // return !isCollapsed();
-        return true;  // TRIX
-      },
-      get children() {
-        list.classList.toggle("bz-collapsible-closed", isCollapsed());
-        return list;
-      }
-    }), null);
+    insert(_el$6, list, null);
+    createRenderEffect((_p$) => {
+      var _v$ = !!isCollapsed();
+      _v$ !== _p$.e && list.classList.toggle("bz-collapsible-closed", _p$.e = _v$);
+      return _p$;
+    }, {
+      e: void 0
+    });
     createRenderEffect((_p$) => {
       var _v$ = `flex flex-col ${props.class ?? ""}`, _v$2 = !!props.disabled;
       _v$ !== _p$.e && className(_el$6, _p$.e = _v$);
