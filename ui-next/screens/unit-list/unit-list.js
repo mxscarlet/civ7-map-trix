@@ -77,12 +77,7 @@ const CORE_CLASS_SORT_ORDER = {
   LOC_UNIT_CLASS_SUPPORT: 1,
   LOC_UNIT_CLASS_CIVILIAN: 2
 };
-const CORE_CLASS_LENGTH = Object.keys(CORE_CLASS_SORT_ORDER).length;
-const BZ_DOMAIN_SORT_ORDER = {
-  DOMAIN_LAND: 0,
-  DOMAIN_AIR: 1,
-  DOMAIN_SEA: 2
-};
+const _CORE_CLASS_LENGTH = Object.keys(CORE_CLASS_SORT_ORDER).length;
 const BZ_COMMAND_SECTIONS = {
   base: "LOC_UNIT_LIST_COMMANDER_TITLE",
   DOMAIN_LAND: "LOC_UNIT_LIST_COMMANDER_TITLE",
@@ -91,28 +86,12 @@ const BZ_COMMAND_SECTIONS = {
 };
 const BZ_MILITARY_SECTIONS = {
   base: "LOC_UNIT_CLASS_MILITARY",
-  DOMAIN_LAND: "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_LAND}",
+  DOMAIN_LAND: "LOC_UNIT_CLASS_MILITARY",
+  // DOMAIN_LAND: "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_LAND}",
   DOMAIN_AIR: "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_AIRCRAFT}",
   DOMAIN_SEA: "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_NAVAL}",
 };
-const sortUnits = (a, b) => {
-  if (a.isCommander !== b.isCommander) {
-    return a.isCommander ? -1 : 1;
-  }
-  const classComparison = (CORE_CLASS_SORT_ORDER[a.coreClass] ?? CORE_CLASS_LENGTH) - (CORE_CLASS_SORT_ORDER[b.coreClass] ?? CORE_CLASS_LENGTH);
-  if (classComparison !== 0) {
-    return classComparison;
-  }
-  // TRIX
-  const domainComparison =
-    (BZ_DOMAIN_SORT_ORDER[a.bzDomain] ?? -1) - (BZ_DOMAIN_SORT_ORDER[b.bzDomain] ?? -1);
-  if (domainComparison) return domainComparison;
-  const nameComparison = Locale.compare(a.name, b.name);
-  if (nameComparison !== 0) {
-    return nameComparison;
-  }
-  return a.tier - b.tier;
-};
+const sortUnits = (a, b) => a.tier - b.tier || Locale.compare(a.name, b.name);
 const filter = (unit, filter2, textSearch) => {
   if (textSearch.trim().length <= 0) return true;
   return filter2.has(unit.id.id.toString());
@@ -652,27 +631,52 @@ const UnitListSection = (props) => {
   // collapsible state
   const isCommander = props.section.includes("COMMAND");  // command units
   const isTradeRoute = props.section.includes("TRADE_ROUTE");  // trade units
-  const [isOpen, setIsOpen] = createSignal(isSectionSelected() ?? !isTradeRoute);
+  const isLargeSection = !isCommander && BZ_VISIBLE_ROWS < packedTotal;
+  const defaultOpenState = !isLargeSection && !isTradeRoute;
+  const [isOpen, setIsOpen] = createSignal(isSectionSelected() ?? defaultOpenState);
   // progressive rendering to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
+  let ticks = 0;
+  let settleTime = performance.now() + 500;
+  // let settleTime = performance.now() + 250;
   let limit = 0;
   createEffect(() => {
-    let quick = limit != 0 || (isSectionSelected() ?? isCommander);
-    const PRIME = quick ? 24 : 1;  // first batch size
-    const FETCH = quick ? 12 : 6;  // subsequent batch size
+    const effectStart = performance.now();
+    const animationTime = effectStart < props.animationTime ?
+      props.animationTime : effectStart + 1000;
+    console.warn(`TRIX TIMER ${Locale.compose(props.section)} EFFECT ${Math.ceil(animationTime - effectStart)}`);
     let request;
     const fetchUnits = () => {
-      if (!limit) {
-        // prime the list
+      ++ticks;
+      if (limit == 0) {
+        ticks = 0;
+        // prime the list with a creenful of each section
+        const PRIME = BZ_VISIBLE_ROWS;
+        // const PRIME = Math.ceil(BZ_VISIBLE_ROWS / 4);
+        // const PRIME = 3;
         limit = Math.min(PRIME, packedTotal);
         setVisibleLimit(limit);
-      } else if (props.startTime < performance.now()) {
-        // wait until animate-in-fade has time to finish
+      } else if (performance.now() < settleTime) {
+        // wait for unit animations to settle
+      } else if (performance.now() < animationTime) {
+        settleTime = performance.now() + 500;
+        // settleTime = performance.now() + 250;
+        console.warn(`TRIX TICKS ${Locale.compose(props.section)} ${ticks}`);
+        ticks = 0;
+        // const FETCH = BZ_VISIBLE_ROWS;
+        // const FETCH = Math.ceil(BZ_VISIBLE_ROWS / 2);
+        // const FETCH = Math.ceil(BZ_VISIBLE_ROWS / 4);
+        const FETCH = Math.ceil(BZ_VISIBLE_ROWS / 6);
+        // const FETCH = 5;
         limit = Math.min(limit + FETCH, packedTotal);
+        setVisibleLimit(limit);
+      } else {
+        console.warn(`TRIX FINISH ${Locale.compose(props.section)} ${ticks}`);
+        limit = packedTotal;
         setVisibleLimit(limit);
       }
       if (limit < packedTotal) {
-        request = window.requestAnimationFrame(fetchUnits);
+        request = delayByFrame(fetchUnits);
       }
     };
     if (isOpen()) {
@@ -739,6 +743,7 @@ const UnitListSection = (props) => {
                     unit.id.id == selectedUnit()?.id;
                 },
                 get children() {
+                  console.warn(`TRIX UNIT ${Locale.compose(props.section)} ${unit.typeName}`);
                   return createComponent(UnitListEntry, {
                     unit,
                     indentLevel: 0,
@@ -779,7 +784,7 @@ const UnitListComponent = () => {
       "{LOC_PEDIA_PAGEGROUP_COMMAND_UNITS_NAME} • {LOC_TAG_UNIT_CLASS_NAVAL}": [],
       // commanders: [],
       LOC_UNIT_CLASS_MILITARY: [],
-      "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_LAND}": [],
+      // "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_LAND}": [],
       "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_AIRCRAFT}": [],
       "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_NAVAL}": [],
       // military: [],
@@ -839,8 +844,8 @@ const UnitListComponent = () => {
       }
     }
     // merge domains if they all fit in one screenful (minus header)
-    consolidateSections(BZ_COMMAND_SECTIONS, BZ_VISIBLE_ROWS - 1);
-    consolidateSections(BZ_MILITARY_SECTIONS, BZ_VISIBLE_ROWS - 1);
+    consolidateSections(BZ_COMMAND_SECTIONS, 100);  // TODO: BZ_VISIBLE_ROWS - 1);
+    consolidateSections(BZ_MILITARY_SECTIONS, 100);  // TODO: BZ_VISIBLE_ROWS - 1);
     return sections;
   });
   const handleEngineInput = (inputEvent) => {
@@ -921,9 +926,9 @@ const UnitListComponent = () => {
       }
     }
   });
-  let startTime = null;
+  let animationTime = null;
   onMount(() => {
-    startTime = performance.now() + 275;
+    animationTime = performance.now() + 275;
     window.addEventListener(InputEngineEventName, captureEngineInput, true);
     window.addEventListener(NavigateInputEventName, onNavigate, true);
     window.addEventListener(SocialPanelOpenEventName, onClose);
@@ -937,7 +942,7 @@ const UnitListComponent = () => {
     //   UI.Player.deselectAllUnits();
     // }
     onCleanup(() => {
-      startTime = null;
+      animationTime = null;
       window.removeEventListener(InputEngineEventName, captureEngineInput, true);
       window.removeEventListener(NavigateInputEventName, onNavigate, true);
       window.removeEventListener(SocialPanelOpenEventName, onClose);
@@ -1033,8 +1038,8 @@ const UnitListComponent = () => {
                     },
                     children: (key) => {
                       return [createComponent(UnitListSection, {
-                        get startTime() {
-                          return startTime;
+                        get animationTime() {
+                          return animationTime;
                         },
                         get sections() {
                           return sections;
