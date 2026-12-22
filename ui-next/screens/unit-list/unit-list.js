@@ -644,7 +644,7 @@ const UnitListSection = (props) => {
     const effectStart = performance.now();
     const animationTime = effectStart < props.animationTime ?
       props.animationTime : effectStart + 1000;
-    console.warn(`TRIX TIMER ${Locale.compose(props.section)} EFFECT ${Math.ceil(animationTime - effectStart)}`);
+    // console.warn(`TRIX TIMER ${Locale.compose(props.section)} EFFECT ${Math.ceil(animationTime - effectStart)}`);
     let request;
     const fetchUnits = () => {
       ++ticks;
@@ -671,7 +671,7 @@ const UnitListSection = (props) => {
         limit = Math.min(limit + FETCH, packedTotal);
         setVisibleLimit(limit);
       } else {
-        console.warn(`TRIX FINISH ${Locale.compose(props.section)} ${ticks}`);
+        // console.warn(`TRIX FINISH ${Locale.compose(props.section)} ${ticks}`);
         limit = packedTotal;
         setVisibleLimit(limit);
       }
@@ -694,7 +694,15 @@ const UnitListSection = (props) => {
   const onUnitSelect = (id) => {
     if (!id || !ComponentID.isValid(id)) id == null;
     const inSection = isUnitInSection(id?.id);
-    if (inSection != null) setIsOpen(inSection);
+    if (inSection != null) {
+      setIsOpen(inSection);
+      if (inSection) {
+        // dispatch selection to the collapsible container
+        window.dispatchEvent(new CustomEvent("bz-collapsible-section-selected", {
+          detail: { list: "bz-unit-list", section: props.section }
+        }));
+      }
+    }
     setIsSectionSelected(inSection);
     setSelectedUnit(id);
   }
@@ -709,8 +717,11 @@ const UnitListSection = (props) => {
       return props.titleText;
     },
     get children() {
-      const isSelected = isSectionSelected();
       return createComponent(bzCollapsibleContainer, {
+        list: "bz-unit-list",
+        get section() {
+          return props.section;
+        },
         get titleText() {
           return props.titleText;
         },
@@ -719,6 +730,7 @@ const UnitListSection = (props) => {
         disableFocus: false,
         centerTitle: true,
         get initiallyCollapsed() {  // TRIX
+          const isSelected = isSectionSelected();
           if (isSelected != null) return !isSelected;
           return !isOpen();
         },
@@ -743,7 +755,6 @@ const UnitListSection = (props) => {
                     unit.id.id == selectedUnit()?.id;
                 },
                 get children() {
-                  console.warn(`TRIX UNIT ${Locale.compose(props.section)} ${unit.typeName}`);
                   return createComponent(UnitListEntry, {
                     unit,
                     indentLevel: 0,

@@ -1,5 +1,5 @@
 import { template, insert, className } from '/core/vendor/solid-js/web/dist/web.js';
-import { createComponent, mergeProps, Show, createRenderEffect, createMemo, createSignal } from '/core/vendor/solid-js/dist/solid.js';
+import { createComponent, mergeProps, Show, createRenderEffect, createMemo, createSignal, onMount, onCleanup } from '/core/vendor/solid-js/dist/solid.js';
 import { Activatable } from '/core/ui-next/components/activatable.js';
 import { AudioContextProvider } from '/core/ui-next/components/audio-context-provider.js';
 import { Icon } from '/core/ui-next/components/icon.js';
@@ -76,6 +76,20 @@ function bzCollapsibleContainerComponent(props) {
     setIsCollapsed((value) => !value);
     props.onToggleCollapsed?.(isCollapsed());
   }
+  function onSectionSelected(data) {
+    if (!props.list || data.detail?.list != props.list) return;
+    const section = data.detail.section;
+    if (section) {
+      setIsCollapsed(section != props.section);
+      props.onToggleCollapsed?.(isCollapsed());
+    }
+  };
+  onMount(() => {
+    window.addEventListener("bz-collapsible-section-selected", onSectionSelected);
+    onCleanup(() => {
+      window.removeEventListener("bz-collapsible-section-selected", onSectionSelected);
+    });
+  });
   const mergedProps = mergeProps({
     showTitleShadow: true
   }, props);
