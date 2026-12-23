@@ -131,20 +131,18 @@ function bzCollapsibleContainerComponent(props) {
     insert(list, props.children, null);
     insert(_el$6, list, null);
     createRenderEffect((_p$) => {
-      var _v$ = !!isCollapsed();
-      _v$ !== _p$.e && list.classList.toggle("bz-collapsible-closed", _p$.e = _v$);
-      return _p$;
-    }, {
-      e: void 0
-    });
-    createRenderEffect((_p$) => {
-      var _v$ = `flex flex-col ${props.class ?? ""}`, _v$2 = !!props.disabled;
+      var _v$ = `flex flex-col bz-collapsible-closed ${props.class ?? ""}`,
+        _v$2 = !!props.disabled,
+        _v$3 = !!isCollapsed();  // TRIX
       _v$ !== _p$.e && className(_el$6, _p$.e = _v$);
       _v$2 !== _p$.t && _el$6.classList.toggle("disabled", _p$.t = _v$2);
+      // TRIX: toggle bz-collapsible-closed
+      _v$3 !== _p$.a && delayByFrame(() => _el$6.classList.toggle("bz-collapsible-closed", _p$.a = _v$3), 2);
       return _p$;
     }, {
       e: void 0,
-      t: void 0
+      t: void 0,
+      a: void 0  // TRIX
     });
     return _el$6;
   })();

@@ -632,28 +632,35 @@ const UnitListSection = (props) => {
   const isCommander = props.section.includes("COMMAND");  // command units
   const isTradeRoute = props.section.includes("TRADE_ROUTE");  // trade units
   const isLargeSection = !isCommander && BZ_VISIBLE_ROWS < packedTotal;
-  const defaultOpenState = !isLargeSection && !isTradeRoute;
-  const initiallyOpen = isSectionSelected() ?? defaultOpenState;
+  const initiallyCollapsed = isLargeSection || isTradeRoute;
+  const initiallyOpen = isSectionSelected() ?? !initiallyCollapsed;
   // progressive rendering to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
+  const UNIT_WAIT = bzArmyTrix ? 1000 : 500;  // TODO: time constants
   let limit = null;
   createEffect(() => {
-    const effectStart = performance.now();
-    const UNIT_WAIT = bzArmyTrix ? 750 : 500;
-    const unitWait = effectStart < props.animationTime ?  0 : UNIT_WAIT;
-    const waitTime = Math.max(props.animationTime, effectStart + unitWait);
+    const startTime = performance.now();
+    const waitTime = Math.max(startTime, props.animationTime);
     const PRIME = initiallyOpen ? BZ_VISIBLE_ROWS : 0;
+    const primeTime = startTime + (startTime < props.animationTime ? 0 : 150);
+    const hiddenWait = initiallyOpen ? 0 : 250;  // TODO: time constants
+    const unitWait = startTime < props.animationTime ?  0 : UNIT_WAIT;
+    const fillTime = waitTime + hiddenWait + unitWait;
+    console.warn(`TRIX START ${Locale.compose(props.section)} PRIME ${PRIME} ${(primeTime - startTime).toFixed()} HIDDEN ${hiddenWait} UNIT ${unitWait} FILL ${(fillTime - startTime).toFixed()}`);
     let request;
     const fetchUnits = () => {
-      if (limit == null) {
+      if (performance.now() < primeTime) {
+        // wait for unit animations to start
+      } else if (limit == null) {
         // prime the list with a creenful of each section
         limit = Math.min(PRIME, packedTotal);
-        if (limit) setVisibleLimit(limit);
-      } else if (performance.now() < waitTime) {
+        setVisibleLimit(limit);
+      } else if (performance.now() < fillTime) {
         // wait for unit animations to finish
       } else {
         limit = packedTotal;
         setVisibleLimit(limit);
+        console.warn(`TRIX FINISH ${Locale.compose(props.section)} PRIME ${PRIME} ${(primeTime - startTime).toFixed()} HIDDEN ${hiddenWait} UNIT ${unitWait} FILL ${(fillTime - startTime).toFixed()}`);
       }
       if (limit < packedTotal) request = delayByFrame(fetchUnits);
     };
@@ -704,7 +711,7 @@ const UnitListSection = (props) => {
         get initiallyCollapsed() {  // TRIX
           const isSelected = isSectionSelected();
           if (isSelected != null) return !isSelected;
-          return !initiallyOpen;
+          return initiallyCollapsed;
         },
         // TRIX: move audio context here
         children: () => createComponent(AudioContextProvider, {
@@ -720,10 +727,10 @@ const UnitListSection = (props) => {
               },
               children: (unit, index) => createComponent(Show, {
                 get when() {
+                  if (!visibleLimit()) return false;
                   const visible = props.sectionUnits.slice(0, index())
                     .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
-                  return visible < visibleLimit() ||
-                    unit.id.id == selectedUnit()?.id;
+                  return visible < visibleLimit() || unit.id.id == selectedUnit()?.id;
                 },
                 get children() {
                   return createComponent(UnitListEntry, {
@@ -826,8 +833,8 @@ const UnitListComponent = () => {
       }
     }
     // merge domains if they all fit in one screenful (minus header)
-    consolidateSections(BZ_COMMAND_SECTIONS, BZ_VISIBLE_ROWS - 1);
-    consolidateSections(BZ_MILITARY_SECTIONS, BZ_VISIBLE_ROWS - 1);
+    consolidateSections(BZ_COMMAND_SECTIONS, 100);  // TODO: BZ_VISIBLE_ROWS - 1);
+    consolidateSections(BZ_MILITARY_SECTIONS, 100);  // TODO: BZ_VISIBLE_ROWS - 1);
     return sections;
   });
   const handleEngineInput = (inputEvent) => {
@@ -910,7 +917,7 @@ const UnitListComponent = () => {
   });
   let animationTime = null;
   onMount(() => {
-    animationTime = performance.now() + 275;  // TODO: time constants
+    animationTime = performance.now() + 350;  // TODO: time constants
     window.addEventListener(InputEngineEventName, captureEngineInput, true);
     window.addEventListener(NavigateInputEventName, onNavigate, true);
     window.addEventListener(SocialPanelOpenEventName, onClose);

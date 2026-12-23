@@ -4,7 +4,7 @@
   transition-duration: 0.25s;  /* open slowly */
   transition-timing-function: ease-out;
 }
-.bz-collapsible-closed {
+.bz-collapsible-closed .bz-collapsible-transition {
   transform: translateY(-50%) scaleY(0);
   height: 0;
   opacity: 0;
