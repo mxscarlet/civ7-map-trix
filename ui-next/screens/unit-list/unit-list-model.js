@@ -34,6 +34,31 @@ const COMMANDS_QUICK_ACCESS = [
   // "UNITCOMMAND_UPGRADE",
   // "UNITCOMMAND_PROMOTE"
 ];
+const BZ_UNIT_CLASS_TAGS = {  // TODO: keep in sync with BZ_MILITARY_SECTIONS
+  UNIT_CLASS_ARMY_COMMANDER: 1,
+  UNIT_CLASS_FLEET_COMMANDER: 2,
+  UNIT_CLASS_CARRIER_COMMANDER: 3,  // also a SQUADRON CMDR so this must come first
+  UNIT_CLASS_SQUADRON_COMMANDER: 4,
+  UNIT_CLASS_AERODROME_COMMANDER: 5,
+  UNIT_CLASS_AIRCRAFT: 6,
+  UNIT_CLASS_HEAVY: 7,
+  UNIT_CLASS_LIGHT: 8,
+  UNIT_CLASS_NAVAL: 9,
+  UNIT_CLASS_CAVALRY: 10,
+  UNIT_CLASS_INFANTRY: 11,
+  UNIT_CLASS_SIEGE: 12,
+  UNIT_CLASS_RANGED: 13,
+  UNIT_CLASS_RECON: 14,
+  UNIT_CLASS_MILITARY: 15,
+};
+const bzUnitClassTags = /* @__PURE__ */ new Map();
+for (const e of GameInfo.TypeTags) {
+  const tag = { type: e.Type, tag: e.Tag, priority: BZ_UNIT_CLASS_TAGS[e.Tag] };
+  if (tag.priority == null) continue;
+  const cur = bzUnitClassTags.get(e.Type);
+  // remember the best tag for each type
+  if (!cur || tag.priority < cur.priority) bzUnitClassTags.set(e.Type, tag);
+}
 const UnitListModel = () => {
   const updateGate = new UpdateGate(() => {
     populateData();
@@ -435,6 +460,7 @@ const UnitListModel = () => {
     if (armyEntry?.commanderId.id == unit.id.id) {
       packedUnits = armyEntry.packedUnits;
     }
+    console.warn(`TRIX TYPE ${unitTypeName} ${unit.typeName} ${JSON.stringify(bzUnitClassTags.get(unit.typeName))}`);
     // TRIX
     return {
       id: unit.id,
@@ -466,9 +492,10 @@ const UnitListModel = () => {
       textSearchSnippet: `${unitName}, ${[...tags].join(", ")}, `,
       textSearch: unitTypeName,
       // TRIX
+      bzUnitClassTag: bzUnitClassTags.get(unit.typeName)?.tag,
       bzSelected: UI.Player.getHeadSelectedUnit()?.id == unit.id.id,
       bzDomain: unitDef?.Domain ?? "DOMAIN_LAND",
-      ...bzGetActions(unit)
+      ...bzGetActions(unit),
     };
   }
   function populateData() {
@@ -498,6 +525,7 @@ const UnitListModel = () => {
     }
     const parentMap = buildParentMap(armyListData);
     for (const unit of units) {
+      console.warn(`TRIX TYPE ${unit.typeName}`);
       if (!unit) continue;
       const unitEntry = getUnitData(unit, armyListData, parentMap);
       unitIndexMap.set(unit.id.id, unitListData2.length);
