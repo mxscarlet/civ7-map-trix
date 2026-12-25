@@ -65,12 +65,9 @@ const bzArmyTrix = bzActiveMods.has("bz-army-trix");
 const bzChevrons = bzArmyTrix ?
   (tier) => `url(fs://game/bz-army-trix/icons/bz-chevrons-${tier}.png)` :
   (tier) => `url(fs://game/unit_chevron-0${tier}.png)`;
-// TRIX: automated trade units
-const bzTagTypes = (tag) => GameInfo.TypeTags
-    .filter(e => e.Tag == tag).map(e => Game.getHash(e.Type));
-const bzTraderTypes = new Set(bzTagTypes("UNIT_CLASS_TRADE_ROUTE"));
 
 const BZ_VISIBLE_ROWS = 23;  // rows visible with standard scaling
+const BZ_COLLAPSE_ROWS = BZ_VISIBLE_ROWS - 1;  // room for titles above and below
 
 const DOMAIN_SORT_ORDER = {
   DOMAIN_LAND: 0,
@@ -87,23 +84,6 @@ const _BZ_COMMAND_SECTIONS = {  // TODO
   DOMAIN_LAND: "LOC_UNIT_LIST_COMMANDER_TITLE",
   DOMAIN_AIR: "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME",
   DOMAIN_SEA: "LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME",
-};
-const BZ_MILITARY_SECTIONS = {  // TODO
-  UNIT_CLASS_AERODROME_COMMANDER: "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME",
-  UNIT_CLASS_SQUADRON_COMMANDER: "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME",
-  UNIT_CLASS_ARMY_COMMANDER: "LOC_UNIT_LIST_COMMANDER_TITLE",
-  UNIT_CLASS_CARRIER_COMMANDER: "LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE",
-  UNIT_CLASS_FLEET_COMMANDER: "LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME",
-  UNIT_CLASS_AIRCRAFT: "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME",
-  UNIT_CLASS_HEAVY: "LOC_TAG_UNIT_CLASS_HEAVY",
-  UNIT_CLASS_LIGHT: "LOC_TAG_UNIT_CLASS_LIGHT",
-  UNIT_CLASS_NAVAL: "LOC_TAG_UNIT_CLASS_NAVAL",
-  UNIT_CLASS_CAVALRY: "LOC_TAG_UNIT_CLASS_CAVALRY",
-  UNIT_CLASS_INFANTRY: "LOC_TAG_UNIT_CLASS_INFANTRY",
-  UNIT_CLASS_SIEGE: "LOC_TAG_UNIT_CLASS_SIEGE",
-  UNIT_CLASS_RANGED: "LOC_TAG_UNIT_CLASS_RANGED",
-  UNIT_CLASS_RECON: "LOC_TAG_UNIT_CLASS_RECON",
-  UNIT_CLASS_MILITARY: "LOC_UNIT_CLASS_MILITARY",
 };
 const sortUnits = (a, b) =>
   (DOMAIN_SORT_ORDER[a.domain] ?? -1) - (DOMAIN_SORT_ORDER[b.domain] ?? -1) ||
@@ -189,7 +169,7 @@ const UnitListEntry = (props) => {
   const MEDIUM_HEALTH_THRESHOLD = 0.75;
   const LOW_HEALTH_THRESHOLD = 0.5;
   const model = useUnitListModel();
-  const max_w = Configuration.getUser().uiFontScale < 3 ? 150 : 120;
+  // const max_w = Configuration.getUser().uiFontScale < 3 ? 150 : 120;
   const isFocused = createMemo(() => model.focusedUnitIndex() == props.unit.id.id);
   const [root, setRoot] = createSignal();
   const focusManager = FocusManager.get();
@@ -329,12 +309,14 @@ const UnitListEntry = (props) => {
                         get text() {
                           return unitData().name;
                         },
-                        "class": "text-xs truncate",
-                        get style() {
-                          return {
-                            "max-width": Layout.pixels(max_w - props.indentLevel * 24)
-                          };
-                        }
+                        "class": "text-xs truncate font-fit-shrink max-w-40 relative",
+                        // TRIX: max-w-40 is simpler and fits better
+                        // "class": "text-xs truncate",
+                        // get style() {
+                        //   return {
+                        //     "max-width": Layout.pixels(max_w - props.indentLevel * 24)
+                        //   };
+                        // }
                       }), null);
                       insert(_el$7, createComponent(Show, {
                         get when() {
@@ -344,7 +326,7 @@ const UnitListEntry = (props) => {
                           const tier = unitData().tier;
                           const chevrons = bzChevrons(unitData().tier);
                           return createComponent(Icon, {
-                            "class": "bz-chevrons bz-icon size-4 ml-1 relative",
+                            "class": "bz-chevrons bz-icon size-4 ml-1 relative flex-none",
                             get classList() {
                               return {
                                 "bz-upgrade-available": !!unitData().bzUpgradeAvailable,
@@ -379,12 +361,13 @@ const UnitListEntry = (props) => {
                       }), null);
                       insert(_el$6, createComponent(Show, {
                         get when() {
-                          return unitData().damage > 0;
+                          return unitData().damage > 0 || true;
                         },
                         get children() {
                           var _el$9 = _tmpl$3(), _el$10 = _el$9.firstChild;
                           createRenderEffect((_p$) => {
-                            var _v$ = "bg-black h-1\\.5 w-10 mt-1 " + unitHealthStatus(), _v$2 = `${unitHealth()}%`;
+                            var _v$ = "bg-black h-1\\.5 w-18 mt-1 " + unitHealthStatus(), _v$2 = `${unitHealth()}%`;  // TRIX
+                            // var _v$ = "bg-black h-1\\.5 w-10 mt-1 " + unitHealthStatus(), _v$2 = `${unitHealth()}%`;
                             _v$ !== _p$.e && className(_el$9, _p$.e = _v$);
                             _v$2 !== _p$.t && ((_p$.t = _v$2) != null ? _el$10.style.setProperty("width", _v$2) : _el$10.style.removeProperty("width"));
                             return _p$;
@@ -648,11 +631,9 @@ const UnitListSection = (props) => {
     createSignal(isUnitInSection(selectedUnit()?.id));
   // collapsible state
   const isCommander = !!(props.sectionUnits[0]?.isCommander);
-  const isMilitary = !!(props.sectionUnits[0]?.coreClass == "LOC_UNIT_CLASS_MILITARY");
-  const isTradeRoute = props.section.includes("TRADE_ROUTE");
-  const isLargeSection = !isCommander && BZ_VISIBLE_ROWS < packedTotal;
+  const isLargeSection = !isCommander && BZ_COLLAPSE_ROWS <= packedTotal;
   // const initiallyCollapsed = isLargeSection || isTradeRoute;
-  const initiallyCollapsed = isLargeSection || isMilitary || isTradeRoute;
+  const initiallyCollapsed = props.initiallyCollapsed || isLargeSection;
   const initiallyOpen = isSectionSelected() ?? !initiallyCollapsed;
   // progressive rendering to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
@@ -792,20 +773,25 @@ const UnitListComponent = () => {
       LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME: [],  // Air Combat
       LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE: [],  // Naval Carriers
       LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME: [],  // Naval Combat
+      // commanders: [],
       LOC_UNIT_CLASS_MILITARY: [],  // Military
       LOC_TAG_UNIT_CLASS_CAVALRY: [],  // Cavalry
       LOC_TAG_UNIT_CLASS_INFANTRY: [],  // Infantry
       LOC_TAG_UNIT_CLASS_SIEGE: [],  // Siege
       LOC_TAG_UNIT_CLASS_RANGED: [],  // Ranged
-      LOC_TAG_UNIT_CLASS_RECON: [],  // Recon
       LOC_TAG_UNIT_CLASS_NAVAL: [],  // Naval Units
       LOC_TAG_UNIT_CLASS_LIGHT: [],  // Light Naval
       LOC_TAG_UNIT_CLASS_HEAVY: [],  // Heavy Naval
-      // commanders: [],
+      LOC_KEYWORD_ABILITY_STEALTH: [],  // Stealth
       // military: [],
+      LOC_TAG_UNIT_CLASS_RECON: [],  // Recon
+      LOC_RESOURCECLASS_TREASURE_NAME: [],  // Treasure
       LOC_UNIT_CLASS_SUPPORT: [],
       // support: [],
+      LOC_TAG_UNIT_CLASS_RELIGIOUS: [],
+      LOC_TAG_UNIT_CLASS_GREATPERSON: [],
       LOC_UNIT_CLASS_CIVILIAN: [],
+      LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE: [],
       // civilian: [],
       LOC_COMMERCE_TRADE_ROUTES_TITLE: [],  // TRIX
       _packed: [],  // TRIX
@@ -822,16 +808,10 @@ const UnitListComponent = () => {
         } else {
           sections._invalid.push(unit);
         }
-      } else if (unit.isCommander || unit.coreClass == "LOC_UNIT_CLASS_MILITARY") {
-        const tag = unit.bzUnitClassTag;
-        const section = BZ_MILITARY_SECTIONS[tag] ?? "LOC_UNIT_CLASS_MILITARY";
-        sections[section].push(unit);
-      } else if (unit.coreClass == "LOC_UNIT_CLASS_SUPPORT") {
-        sections.LOC_UNIT_CLASS_SUPPORT.push(unit);
-      } else if (bzTraderTypes.has(unit.type)) {
-        sections.LOC_COMMERCE_TRADE_ROUTES_TITLE.push(unit);
+      } else if (unit.bzUnitClassName) {
+        sections[unit.bzUnitClassName].push(unit);
       } else {
-        sections.LOC_UNIT_CLASS_CIVILIAN.push(unit);
+        sections[unit.coreClass].push(unit);
       }
     }
     // sort sections before merging small clusters
@@ -840,55 +820,68 @@ const UnitListComponent = () => {
       section.size = section.reduce((a, u) => a + 1 + u.packedUnits.length, 0);
     }
     // merge small sections
-    const merges = [  // source: destination [rename]
-      [
-        "LOC_UNIT_CLASS_MILITARY",
-        "LOC_TAG_UNIT_CLASS_RECON",
-        "LOC_TAG_UNIT_CLASS_CAVALRY",
-        "LOC_TAG_UNIT_CLASS_INFANTRY",
-        "LOC_TAG_UNIT_CLASS_SIEGE",
-        "LOC_TAG_UNIT_CLASS_RANGED",
-        "LOC_TAG_UNIT_CLASS_NAVAL",
-        "LOC_TAG_UNIT_CLASS_HEAVY",
-        "LOC_TAG_UNIT_CLASS_LIGHT",
-      ], [
-        "LOC_UNIT_CLASS_MILITARY",
-        "LOC_TAG_UNIT_CLASS_RECON",
-        "LOC_TAG_UNIT_CLASS_CAVALRY",
-        "LOC_TAG_UNIT_CLASS_INFANTRY",
-        "LOC_TAG_UNIT_CLASS_SIEGE",
-        "LOC_TAG_UNIT_CLASS_RANGED",
-      ], [
-        "LOC_TAG_UNIT_CLASS_NAVAL",
-        "LOC_TAG_UNIT_CLASS_HEAVY",
-        "LOC_TAG_UNIT_CLASS_LIGHT",
-      ], [
-        "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME",
-        "LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE",
-      ], [
-        "LOC_UNIT_LIST_COMMANDER_TITLE",
-        "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME",
-        "LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE",
-      ], [
-        "LOC_UNIT_LIST_COMMANDER_TITLE",
-        "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME",
-        "LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE",
-        "LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME",
-      ],
-    ];
-    for (const [target, ...sources] of merges) {
-      // merge small sections
-      const t = sections[target];
-      if (sources.reduce((a, src) => a + sections[src].size, t.size) <= BZ_VISIBLE_ROWS) {
-        for (const source of sources) {
-          const s = sections[source];
-          t.push(...s);
-          t.size += s.size;
-          sections[source] = [];
-          sections[source].size = 0;
+    const merge = (target, ...sources) => {
+      if (target == null) {
+        target = [];
+        target.size = 0;
+      }
+      for (const source of sources) {
+        target.push(...source);
+        target.size += source.size;
+        source.splice(0);
+        source.size = 0;
+      }
+      return target;
+    }
+    const collapse = (...ss) => ss.forEach(s => s.initiallyCollapsed = true);
+    // commanders
+    const army = sections.LOC_UNIT_LIST_COMMANDER_TITLE;
+    const squadron = sections.LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME;
+    const carrier = sections.LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE;
+    const fleet = sections.LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME;
+    if (squadron.size + carrier.size < BZ_COLLAPSE_ROWS) {
+      merge(squadron, carrier);
+      if (army.size + squadron.size < BZ_COLLAPSE_ROWS) {
+        merge(army, squadron);
+        if (army.size + fleet.size < BZ_COLLAPSE_ROWS) {
+          merge(army, fleet);
         }
       }
     }
+    const land = sections.LOC_UNIT_CLASS_MILITARY;
+    const cavalry = sections.LOC_TAG_UNIT_CLASS_CAVALRY;
+    const infantry = sections.LOC_TAG_UNIT_CLASS_INFANTRY;
+    const siege = sections.LOC_TAG_UNIT_CLASS_SIEGE;
+    const ranged = sections.LOC_TAG_UNIT_CLASS_RANGED;
+    const nland = land.size + cavalry.size + infantry.size + siege.size + ranged.size;
+    const sea = sections.LOC_TAG_UNIT_CLASS_NAVAL;
+    const heavy = sections.LOC_TAG_UNIT_CLASS_HEAVY;
+    const light = sections.LOC_TAG_UNIT_CLASS_LIGHT;
+    const nsea = sea.size + heavy.size + light.size;
+    if (nland + nsea < BZ_COLLAPSE_ROWS) {
+      merge(land, cavalry, infantry, siege, ranged, sea, heavy, light);
+      // TODO
+    } else {
+      if (nland < BZ_COLLAPSE_ROWS) {
+        merge(land, cavalry, infantry, siege, ranged);
+      } else {
+        collapse(land, cavalry, infantry, siege, ranged);
+      }
+      if (nsea < BZ_COLLAPSE_ROWS) {
+        merge(sea, heavy, light);
+      } else {
+        collapse(sea, heavy, light);
+      }
+    }
+    const civilian = sections.LOC_UNIT_CLASS_CIVILIAN;
+    const great = sections.LOC_TAG_UNIT_CLASS_GREATPERSON;
+    const trade = sections.LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE;
+    const nciv = civilian.size + great.size + trade.size;
+    if (nciv < BZ_COLLAPSE_ROWS && nciv != great.size && nciv != trade.size) {
+      // only merge civilians if there are multiple types
+      sections.LOC_UNIT_CLASS_CIVILIAN = merge(null, great, civilian, trade);
+    }
+    collapse(sections.LOC_COMMERCE_TRADE_ROUTES_TITLE);
     return sections;
   });
   const handleEngineInput = (inputEvent) => {
@@ -1069,35 +1062,34 @@ const UnitListComponent = () => {
                 "class": "flex-auto flex-col",
                 get children() {
                   // get visible sections
-                  const sections = new Map(
-                    Object.entries(unitSections())
-                    // only include nonempty sections with proper titles
-                    .filter(([key, section]) => section.length && key[0] != "_")
-                  );
+                  const sections = unitSections();
+                  const keys = [...Object.keys(sections)]
+                    .filter(key => sections[key].length && key[0] != "_");
                   // create all sections
                   return createComponent(For, {
                     get each() {
-                      return [...sections.keys()];
+                      return keys;
                     },
                     children: (key) => {
+                      const units = sections[key];
                       return [createComponent(UnitListSection, {
                         get animationTime() {
                           return animationTime;
-                        },
-                        get sections() {
-                          return sections;
                         },
                         get section() {
                           return key;
                         },
                         get titleText() {
                           if (bzShowingDebug) {
-                            return bzSectionTitle(key, sections.get(key).size);
+                            return bzSectionTitle(key, units.size);
                           }
                           return bzSectionTitle(key);
                         },
+                        get initiallyCollapsed() {
+                          return units.initiallyCollapsed;
+                        },
                         get sectionUnits() {
-                          return sections.get(key);
+                          return units;
                         },
                         get filteredUnits() {
                           return searchResults();

@@ -34,30 +34,62 @@ const COMMANDS_QUICK_ACCESS = [
   // "UNITCOMMAND_UPGRADE",
   // "UNITCOMMAND_PROMOTE"
 ];
-const BZ_UNIT_CLASS_TAGS = {  // TODO: keep in sync with BZ_MILITARY_SECTIONS
-  UNIT_CLASS_ARMY_COMMANDER: 1,
-  UNIT_CLASS_FLEET_COMMANDER: 2,
-  UNIT_CLASS_CARRIER_COMMANDER: 3,  // also a SQUADRON CMDR so this must come first
-  UNIT_CLASS_SQUADRON_COMMANDER: 4,
-  UNIT_CLASS_AERODROME_COMMANDER: 5,
-  UNIT_CLASS_AIRCRAFT: 6,
-  UNIT_CLASS_HEAVY: 7,
-  UNIT_CLASS_LIGHT: 8,
-  UNIT_CLASS_NAVAL: 9,
-  UNIT_CLASS_CAVALRY: 10,
-  UNIT_CLASS_INFANTRY: 11,
-  UNIT_CLASS_SIEGE: 12,
-  UNIT_CLASS_RANGED: 13,
-  UNIT_CLASS_RECON: 14,
-  UNIT_CLASS_MILITARY: 15,
+const BZ_UNIT_CLASS_NAMES = {
+  UNIT_CLASS_ARMY_COMMANDER:
+  { priority: 1, name: "LOC_UNIT_LIST_COMMANDER_TITLE" },
+  UNIT_CLASS_FLEET_COMMANDER:
+  { priority: 2, name: "LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME" },
+  // also a SQUADRON CMDR so this must come first
+  UNIT_CLASS_CARRIER_COMMANDER:
+  { priority: 3, name: "LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE" },
+  UNIT_CLASS_SQUADRON_COMMANDER:
+  { priority: 4, name: "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME" },
+  UNIT_CLASS_AERODROME_COMMANDER:
+  { priority: 5, name: "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME" },
+  UNIT_CLASS_STEALTH:
+  { priority: 6, name: "LOC_KEYWORD_ABILITY_STEALTH" },
+  UNIT_CLASS_AIRCRAFT:
+  { priority: 7, name: "LOC_TAG_UNIT_CLASS_AIRCRAFT" },
+  UNIT_CLASS_HEAVY:
+  { priority: 8, name: "LOC_TAG_UNIT_CLASS_HEAVY" },
+  UNIT_CLASS_LIGHT:
+  { priority: 9, name: "LOC_TAG_UNIT_CLASS_LIGHT" },
+  UNIT_CLASS_NAVAL:
+  { priority: 10, name: "LOC_TAG_UNIT_CLASS_NAVAL" },
+  UNIT_CLASS_CAVALRY:
+  { priority: 11, name: "LOC_TAG_UNIT_CLASS_CAVALRY" },
+  UNIT_CLASS_INFANTRY:
+  { priority: 12, name: "LOC_TAG_UNIT_CLASS_INFANTRY" },
+  UNIT_CLASS_SIEGE:
+  { priority: 13, name: "LOC_TAG_UNIT_CLASS_SIEGE" },
+  UNIT_CLASS_RANGED:
+  { priority: 14, name: "LOC_TAG_UNIT_CLASS_RANGED" },
+  UNIT_CLASS_RECON:
+  { priority: 15, name: "LOC_TAG_UNIT_CLASS_RECON" },
+  UNIT_CLASS_MILITARY:
+  { priority: 16, name: "LOC_TAG_UNIT_CLASS_MILITARY" },
+  // UNIT_CLASS_CREATE_CITY:
+  // { priority: 17, name: "TODO" },
+  // UNIT_CLASS_CREATE_TOWN:
+  // { priority: 18, name: "TODO" },
+  UNIT_CLASS_NAVAL_TREASURE:
+  { priority: 19, name: "LOC_RESOURCECLASS_TREASURE_NAME" },
+  UNIT_CLASS_RELIGIOUS:
+  { priority: 20, name: "LOC_TAG_UNIT_CLASS_RELIGIOUS" },
+  UNIT_CLASS_GREATPERSON:
+  { priority: 21, name: "LOC_TAG_UNIT_CLASS_GREATPERSON" },
+  UNIT_CLASS_MAKE_TRADE_ROUTE:
+  { priority: 22, name: "LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE" },
+  UNIT_CLASS_TRADE_ROUTE:
+  { priority: 23, name: "LOC_COMMERCE_TRADE_ROUTES_TITLE" },
 };
-const bzUnitClassTags = /* @__PURE__ */ new Map();
+const bzUnitClassNames = /* @__PURE__ */ new Map();
 for (const e of GameInfo.TypeTags) {
-  const tag = { type: e.Type, tag: e.Tag, priority: BZ_UNIT_CLASS_TAGS[e.Tag] };
+  const tag = { type: e.Type, tag: e.Tag, ...BZ_UNIT_CLASS_NAMES[e.Tag] };
   if (tag.priority == null) continue;
-  const cur = bzUnitClassTags.get(e.Type);
+  const cur = bzUnitClassNames.get(e.Type);
   // remember the best tag for each type
-  if (!cur || tag.priority < cur.priority) bzUnitClassTags.set(e.Type, tag);
+  if (!cur || tag.priority < cur.priority) bzUnitClassNames.set(e.Type, tag);
 }
 const UnitListModel = () => {
   const updateGate = new UpdateGate(() => {
@@ -460,7 +492,6 @@ const UnitListModel = () => {
     if (armyEntry?.commanderId.id == unit.id.id) {
       packedUnits = armyEntry.packedUnits;
     }
-    console.warn(`TRIX TYPE ${unitTypeName} ${unit.typeName} ${JSON.stringify(bzUnitClassTags.get(unit.typeName))}`);
     // TRIX
     return {
       id: unit.id,
@@ -492,7 +523,7 @@ const UnitListModel = () => {
       textSearchSnippet: `${unitName}, ${[...tags].join(", ")}, `,
       textSearch: unitTypeName,
       // TRIX
-      bzUnitClassTag: bzUnitClassTags.get(unit.typeName)?.tag,
+      bzUnitClassName: bzUnitClassNames.get(unit.typeName)?.name,
       bzSelected: UI.Player.getHeadSelectedUnit()?.id == unit.id.id,
       bzDomain: unitDef?.Domain ?? "DOMAIN_LAND",
       ...bzGetActions(unit),
@@ -525,7 +556,6 @@ const UnitListModel = () => {
     }
     const parentMap = buildParentMap(armyListData);
     for (const unit of units) {
-      console.warn(`TRIX TYPE ${unit.typeName}`);
       if (!unit) continue;
       const unitEntry = getUnitData(unit, armyListData, parentMap);
       unitIndexMap.set(unit.id.id, unitListData2.length);
