@@ -67,7 +67,8 @@ const bzChevrons = bzArmyTrix ?
   (tier) => `url(fs://game/unit_chevron-0${tier}.png)`;
 
 const BZ_VISIBLE_ROWS = 23;  // rows visible with standard scaling
-const BZ_COLLAPSE_ROWS = BZ_VISIBLE_ROWS - 1;  // room for titles above and below
+const BZ_OPEN_ROWS = 21;  // room for titles above & below, collapse larger sections
+const BZ_MERGE_ROWS = 10;  // avoid merging sections larger than this
 
 const DOMAIN_SORT_ORDER = {
   DOMAIN_LAND: 0,
@@ -361,7 +362,7 @@ const UnitListEntry = (props) => {
                       }), null);
                       insert(_el$6, createComponent(Show, {
                         get when() {
-                          return unitData().damage > 0 || true;
+                          return unitData().damage > 0;
                         },
                         get children() {
                           var _el$9 = _tmpl$3(), _el$10 = _el$9.firstChild;
@@ -631,9 +632,9 @@ const UnitListSection = (props) => {
     createSignal(isUnitInSection(selectedUnit()?.id));
   // collapsible state
   const isCommander = !!(props.sectionUnits[0]?.isCommander);
-  const isLargeSection = !isCommander && BZ_COLLAPSE_ROWS <= packedTotal;
+  const isLargeSection = BZ_OPEN_ROWS < packedTotal;
   // const initiallyCollapsed = isLargeSection || isTradeRoute;
-  const initiallyCollapsed = props.initiallyCollapsed || isLargeSection;
+  const initiallyCollapsed = props.initiallyCollapsed || isLargeSection && !isCommander;
   const initiallyOpen = isSectionSelected() ?? !initiallyCollapsed;
   // progressive rendering to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
@@ -647,7 +648,6 @@ const UnitListSection = (props) => {
     const hiddenWait = initiallyOpen ? 0 : 250;  // TODO: time constants
     const unitWait = startTime < props.animationTime ?  0 : UNIT_WAIT;
     const fillTime = waitTime + hiddenWait + unitWait;
-    console.warn(`TRIX START ${Locale.compose(props.section)} PRIME ${PRIME} ${(primeTime - startTime).toFixed()} HIDDEN ${hiddenWait} UNIT ${unitWait} FILL ${(fillTime - startTime).toFixed()}`);
     let request;
     const fetchUnits = () => {
       if (performance.now() < primeTime) {
@@ -661,7 +661,6 @@ const UnitListSection = (props) => {
       } else {
         limit = packedTotal;
         setVisibleLimit(limit);
-        console.warn(`TRIX FINISH ${Locale.compose(props.section)} PRIME ${PRIME} ${(primeTime - startTime).toFixed()} HIDDEN ${hiddenWait} UNIT ${unitWait} FILL ${(fillTime - startTime).toFixed()}`);
       }
       if (limit < packedTotal) request = delayByFrame(fetchUnits);
     };
@@ -834,20 +833,21 @@ const UnitListComponent = () => {
       return target;
     }
     const collapse = (...ss) => ss.forEach(s => s.initiallyCollapsed = true);
-    // commanders
+    // merge command unit classes
     const army = sections.LOC_UNIT_LIST_COMMANDER_TITLE;
     const squadron = sections.LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME;
     const carrier = sections.LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE;
     const fleet = sections.LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME;
-    if (squadron.size + carrier.size < BZ_COLLAPSE_ROWS) {
+    if (carrier.size <= BZ_MERGE_ROWS && squadron.size + carrier.size <= BZ_OPEN_ROWS) {
       merge(squadron, carrier);
-      if (army.size + squadron.size < BZ_COLLAPSE_ROWS) {
+      if (squadron.size <= BZ_MERGE_ROWS && army.size + squadron.size <= BZ_OPEN_ROWS) {
         merge(army, squadron);
-        if (army.size + fleet.size < BZ_COLLAPSE_ROWS) {
+        if (fleet.size <= BZ_MERGE_ROWS && army.size + fleet.size <= BZ_OPEN_ROWS) {
           merge(army, fleet);
         }
       }
     }
+    // merge military unit classes
     const land = sections.LOC_UNIT_CLASS_MILITARY;
     const cavalry = sections.LOC_TAG_UNIT_CLASS_CAVALRY;
     const infantry = sections.LOC_TAG_UNIT_CLASS_INFANTRY;
@@ -858,29 +858,42 @@ const UnitListComponent = () => {
     const heavy = sections.LOC_TAG_UNIT_CLASS_HEAVY;
     const light = sections.LOC_TAG_UNIT_CLASS_LIGHT;
     const nsea = sea.size + heavy.size + light.size;
-    if (nland + nsea < BZ_COLLAPSE_ROWS) {
+    if (nsea <= BZ_MERGE_ROWS && nland + nsea <= BZ_VISIBLE_ROWS) {
+      // all military units (land and naval)
       merge(land, cavalry, infantry, siege, ranged, sea, heavy, light);
-      // TODO
     } else {
-      if (nland < BZ_COLLAPSE_ROWS) {
+      if (nland <= BZ_VISIBLE_ROWS) {
+        // all land military units
         merge(land, cavalry, infantry, siege, ranged);
       } else {
-        collapse(land, cavalry, infantry, siege, ranged);
+        const msize = land.size + cavalry.size + infantry.size;
+        const rsize = land.size + siege.size + ranged.size;
+        if (msize <= rsize && msize <= BZ_VISIBLE_ROWS) {
+          // all cavalry and infantry
+          merge(land, cavalry, infantry);
+        } else if (rsize <= BZ_VISIBLE_ROWS) {
+          // all siege and ranged
+          merge(land, siege, ranged);
+        }
       }
-      if (nsea < BZ_COLLAPSE_ROWS) {
-        merge(sea, heavy, light);
-      } else {
-        collapse(sea, heavy, light);
-      }
+      // all naval units
+      if (nsea <= BZ_VISIBLE_ROWS) merge(sea, heavy, light);
     }
+    // collapse military sections with class breakdowns
+    if (cavalry.size || infantry.size || siege.size || ranged.size) {
+      collapse(land, cavalry, infantry, siege, ranged);
+    }
+    if (heavy.size || light.size) collapse(sea, heavy, light);
+    // merge civilian unit classes
     const civilian = sections.LOC_UNIT_CLASS_CIVILIAN;
     const great = sections.LOC_TAG_UNIT_CLASS_GREATPERSON;
     const trade = sections.LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE;
     const nciv = civilian.size + great.size + trade.size;
-    if (nciv < BZ_COLLAPSE_ROWS && nciv != great.size && nciv != trade.size) {
+    if (nciv <= BZ_OPEN_ROWS && nciv != great.size && nciv != trade.size) {
       // only merge civilians if there are multiple types
       sections.LOC_UNIT_CLASS_CIVILIAN = merge(null, great, civilian, trade);
     }
+    // collapse trade units (caravans and ships)
     collapse(sections.LOC_COMMERCE_TRADE_ROUTES_TITLE);
     return sections;
   });
