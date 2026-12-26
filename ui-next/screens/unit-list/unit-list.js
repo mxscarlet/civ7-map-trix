@@ -81,11 +81,6 @@ const CORE_CLASS_SORT_ORDER = {
   LOC_UNIT_CLASS_CIVILIAN: 2
 };
 const _CORE_CLASS_LENGTH = Object.keys(CORE_CLASS_SORT_ORDER).length;
-const _BZ_COMMAND_SECTIONS = {  // TODO
-  DOMAIN_LAND: "LOC_UNIT_LIST_COMMANDER_TITLE",
-  DOMAIN_AIR: "LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME",
-  DOMAIN_SEA: "LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME",
-};
 const sortUnits = (a, b) =>
   (DOMAIN_SORT_ORDER[a.domain] ?? -1) - (DOMAIN_SORT_ORDER[b.domain] ?? -1) ||
   +b.isCommander - +a.isCommander ||
@@ -625,16 +620,12 @@ const UnitListSection = (props) => {
   });
   // returns null when no valid unit is selected
   const isUnitInSection = (localID) => localID == null ? null : units.has(localID);
-  const packedTotal = units.size;
   // selection tracking
   const [selectedUnit, setSelectedUnit] = createSignal(UI.Player.getHeadSelectedUnit());
   const [isSectionSelected, setIsSectionSelected] =
     createSignal(isUnitInSection(selectedUnit()?.id));
   // collapsible state
-  const isCommander = !!(props.sectionUnits[0]?.isCommander);
-  const isLargeSection = BZ_OPEN_ROWS < packedTotal;
-  // const initiallyCollapsed = isLargeSection || isTradeRoute;
-  const initiallyCollapsed = props.initiallyCollapsed || isLargeSection && !isCommander;
+  const initiallyCollapsed = props.sectionUnits.initiallyCollapsed;
   const initiallyOpen = isSectionSelected() ?? !initiallyCollapsed;
   // progressive rendering to reduce lag
   const [visibleLimit, setVisibleLimit] = createSignal(0);
@@ -643,7 +634,8 @@ const UnitListSection = (props) => {
   createEffect(() => {
     const startTime = performance.now();
     const waitTime = Math.max(startTime, props.animationTime);
-    const PRIME = initiallyOpen ? BZ_VISIBLE_ROWS : 0;
+    const primeRows = isSectionSelected() ?
+      BZ_VISIBLE_ROWS : props.sectionUnits.primeRows ?? 0;
     const primeTime = startTime + (startTime < props.animationTime ? 0 : 150);
     const hiddenWait = initiallyOpen ? 0 : 250;  // TODO: time constants
     const unitWait = startTime < props.animationTime ?  0 : UNIT_WAIT;
@@ -654,15 +646,15 @@ const UnitListSection = (props) => {
         // wait for unit animations to start
       } else if (limit == null) {
         // prime the list with a creenful of each section
-        limit = Math.min(PRIME, packedTotal);
+        limit = Math.min(primeRows, units.size);
         setVisibleLimit(limit);
       } else if (performance.now() < fillTime) {
         // wait for unit animations to finish
       } else {
-        limit = packedTotal;
+        limit = units.size;
         setVisibleLimit(limit);
       }
-      if (limit < packedTotal) request = delayByFrame(fetchUnits);
+      if (limit < units.size) request = delayByFrame(fetchUnits);
     };
     request = delayByFrame(fetchUnits);
     onCleanup(() => {
@@ -872,7 +864,6 @@ const UnitListComponent = () => {
           // all cavalry and infantry
           merge(land, cavalry, infantry);
         } else if (rsize <= BZ_VISIBLE_ROWS) {
-          // all siege and ranged
           merge(land, siege, ranged);
         }
       }
@@ -895,6 +886,23 @@ const UnitListComponent = () => {
     }
     // collapse trade units (caravans and ships)
     collapse(sections.LOC_COMMERCE_TRADE_ROUTES_TITLE);
+    // mark additional properties: isCommand, isCollapsed, prime
+    let primeRows = 0;
+    for (const [section, units] of Object.entries(sections)) {
+      // skip empty and internal sections
+      const isInternal = units.isInternal = section[0] == "_";
+      if (isInternal || !units.size) continue;
+      // collapse large sections
+      const isCommand = units.isCommand ||= !!units[0]?.isCommander;
+      const initiallyCollapsed =
+        units.initiallyCollapsed ||= BZ_OPEN_ROWS < units.size && !isCommand;
+      // count prime rows
+      if (initiallyCollapsed || BZ_VISIBLE_ROWS <= primeRows) {
+        units.primeRows = 0;
+      } else {
+        primeRows += units.primeRows = Math.min(BZ_VISIBLE_ROWS, units.size);
+      }
+    }
     return sections;
   });
   const handleEngineInput = (inputEvent) => {
@@ -1077,7 +1085,7 @@ const UnitListComponent = () => {
                   // get visible sections
                   const sections = unitSections();
                   const keys = [...Object.keys(sections)]
-                    .filter(key => sections[key].length && key[0] != "_");
+                    .filter(key => sections[key].length && !sections[key].isInternal);
                   // create all sections
                   return createComponent(For, {
                     get each() {
@@ -1093,13 +1101,7 @@ const UnitListComponent = () => {
                           return key;
                         },
                         get titleText() {
-                          if (bzShowingDebug) {
-                            return bzSectionTitle(key, units.size);
-                          }
-                          return bzSectionTitle(key);
-                        },
-                        get initiallyCollapsed() {
-                          return units.initiallyCollapsed;
+                          return bzSectionTitle(key, bzShowingDebug ? units.size : null);
                         },
                         get sectionUnits() {
                           return units;
