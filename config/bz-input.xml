@@ -7,6 +7,7 @@
         <Replace ActionId="bz-cycle-next-squadron" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SQUADRON_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SQUADRON_BZ" />
         <Replace ActionId="bz-cycle-next-recon" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RECON_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RECON_BZ" />
         <Replace ActionId="bz-cycle-next-support" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SUPPORT_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SUPPORT_BZ" />
+        <Replace ActionId="bz-cycle-next-treasure" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_TREASURE_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_TREASURE_BZ" />
         <Replace ActionId="bz-cycle-next-civilian" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_CIVILIAN_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_CIVILIAN_BZ" />
         <Replace ActionId="bz-cycle-next-religious" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RELIGIOUS_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RELIGIOUS_BZ" />
         <Replace ActionId="open-bz-lens-panel" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_LENS_PANEL_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_LENS_PANEL_BZ" />
@@ -46,6 +47,8 @@
         <Replace ActionId="bz-cycle-next-recon" ContextId="World"/>
         <Replace ActionId="bz-cycle-next-support" ContextId="Unit"/>
         <Replace ActionId="bz-cycle-next-support" ContextId="World"/>
+        <Replace ActionId="bz-cycle-next-treasure" ContextId="Unit"/>
+        <Replace ActionId="bz-cycle-next-treasure" ContextId="World"/>
         <Replace ActionId="bz-cycle-next-civilian" ContextId="Unit"/>
         <Replace ActionId="bz-cycle-next-civilian" ContextId="World"/>
         <Replace ActionId="bz-cycle-next-religious" ContextId="Unit"/>
@@ -102,6 +105,7 @@
         <Replace ActionId="bz-cycle-next-squadron" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_Q"/>
         <Replace ActionId="bz-cycle-next-recon" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_X"/>
         <Replace ActionId="bz-cycle-next-support" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_S"/>
+        <Replace ActionId="bz-cycle-next-treasure" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_T"/>
         <Replace ActionId="bz-cycle-next-civilian" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_C"/>
         <Replace ActionId="bz-cycle-next-religious" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_G"/>
         <Replace ActionId="open-bz-lens-panel" Index="0" GestureType="KBMouse" GestureData="KEY_MINUS"/>

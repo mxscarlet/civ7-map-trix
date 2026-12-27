@@ -85,6 +85,9 @@
         <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SUPPORT_BZ">
             <Text>{LOC_CYCLE_NEXT}: {LOC_UNIT_CLASS_SUPPORT}</Text>
         </Replace>
+        <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_TREASURE_BZ">
+            <Text>{LOC_CYCLE_NEXT}: {LOC_RESOURCECLASS_TREASURE_NAME}</Text>
+        </Replace>
         <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_CIVILIAN_BZ">
             <Text>{LOC_CYCLE_NEXT}: {LOC_UNIT_CLASS_CIVILIAN}</Text>
         </Replace>

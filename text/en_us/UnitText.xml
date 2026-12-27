@@ -18,6 +18,9 @@
         <Replace Tag="LOC_UNIT_CLASS_SUPPORT">
             <Text>Support</Text>
         </Replace>
+        <Replace Tag="LOC_RESOURCECLASS_TREASURE_NAME">
+            <Text>Treasure</Text>
+        </Replace>
         <Replace Tag="LOC_UNIT_CLASS_CIVILIAN">
             <Text>Civilian</Text>
         </Replace>

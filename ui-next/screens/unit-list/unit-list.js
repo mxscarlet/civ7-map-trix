@@ -85,6 +85,7 @@ const sortUnits = (a, b) =>
   (DOMAIN_SORT_ORDER[a.domain] ?? -1) - (DOMAIN_SORT_ORDER[b.domain] ?? -1) ||
   +b.isCommander - +a.isCommander ||
     a.tier - b.tier ||
+    b.promotions - a.promotions ||
     Locale.compare(a.name, b.name);
 const filter = (unit, filter2, textSearch) => {
   if (textSearch.trim().length <= 0) return true;
@@ -782,6 +783,7 @@ const UnitListComponent = () => {
       LOC_TAG_UNIT_CLASS_RELIGIOUS: [],
       LOC_TAG_UNIT_CLASS_GREATPERSON: [],
       LOC_UNIT_CLASS_CIVILIAN: [],
+      LOC_AGE_EXPLORATION_NAME: [],
       LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE: [],
       // civilian: [],
       LOC_COMMERCE_TRADE_ROUTES_TITLE: [],  // TRIX
@@ -876,13 +878,14 @@ const UnitListComponent = () => {
     }
     if (heavy.size || light.size) collapse(sea, heavy, light);
     // merge civilian unit classes
-    const civilian = sections.LOC_UNIT_CLASS_CIVILIAN;
     const great = sections.LOC_TAG_UNIT_CLASS_GREATPERSON;
+    const civilian = sections.LOC_UNIT_CLASS_CIVILIAN;
+    const explore = sections.LOC_AGE_EXPLORATION_NAME;
     const trade = sections.LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE;
-    const nciv = civilian.size + great.size + trade.size;
-    if (nciv <= BZ_OPEN_ROWS && nciv != great.size && nciv != trade.size) {
+    const nciv = great.size + civilian.size + explore.size + trade.size;
+    if (nciv <= BZ_OPEN_ROWS && nciv != great.size && nciv != explore.size && nciv != trade.size) {
       // only merge civilians if there are multiple types
-      sections.LOC_UNIT_CLASS_CIVILIAN = merge(null, great, civilian, trade);
+      sections.LOC_UNIT_CLASS_CIVILIAN = merge(null, great, civilian, explore, trade);
     }
     // collapse trade units (caravans and ships)
     collapse(sections.LOC_COMMERCE_TRADE_ROUTES_TITLE);

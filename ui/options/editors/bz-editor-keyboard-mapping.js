@@ -5,6 +5,7 @@ const BZ_KEYS_TO_ADD = [
     "bz-cycle-next-squadron",
     "bz-cycle-next-recon",
     "bz-cycle-next-support",
+    "bz-cycle-next-treasure",
     "bz-cycle-next-civilian",
     "bz-cycle-next-religious",
     "open-bz-lens-panel",

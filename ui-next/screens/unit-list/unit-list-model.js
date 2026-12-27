@@ -78,10 +78,12 @@ const BZ_UNIT_CLASS_NAMES = {
   { priority: 20, name: "LOC_TAG_UNIT_CLASS_RELIGIOUS" },
   UNIT_CLASS_GREATPERSON:
   { priority: 21, name: "LOC_TAG_UNIT_CLASS_GREATPERSON" },
+  UNIT_CLASS_EXPLORER:
+  { priority: 22, name: "LOC_AGE_EXPLORATION_NAME" },
   UNIT_CLASS_MAKE_TRADE_ROUTE:
-  { priority: 22, name: "LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE" },
+  { priority: 23, name: "LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE" },
   UNIT_CLASS_TRADE_ROUTE:
-  { priority: 23, name: "LOC_COMMERCE_TRADE_ROUTES_TITLE" },
+  { priority: 24, name: "LOC_COMMERCE_TRADE_ROUTES_TITLE" },
 };
 const bzUnitClassNames = /* @__PURE__ */ new Map();
 for (const e of GameInfo.TypeTags) {
