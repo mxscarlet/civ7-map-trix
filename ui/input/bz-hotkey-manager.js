@@ -61,6 +61,15 @@ HotkeyManager.handleInput = function(...args) {
                 }
                 return InputHandlerState.Handled;
             }
+            case "bz-cycle-next-army":
+            case "bz-cycle-next-fleet":
+            case "bz-cycle-next-squadron":
+            case "bz-cycle-next-recon":
+            case "bz-cycle-next-support":
+            case "bz-cycle-next-civilian":
+            case "bz-cycle-next-religious":
+                console.warn(`TRIX HOTKEY ${name}`);
+                return InputHandlerState.Handled;
             case "open-bz-lens-panel":
             case "open-bz-map-search":
             case "open-bz-city-panel":

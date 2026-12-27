@@ -2,6 +2,13 @@
 <Database>
     <InputActions>
         <Replace ActionId="bz-capital-city" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CAPITAL_CITY" Description="LOC_UI_KBM_MAPPING_CAPITAL_CITY_TT" />
+        <Replace ActionId="bz-cycle-next-army" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_ARMY_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_ARMY_BZ" />
+        <Replace ActionId="bz-cycle-next-fleet" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_FLEET_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_FLEET_BZ" />
+        <Replace ActionId="bz-cycle-next-squadron" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SQUADRON_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SQUADRON_BZ" />
+        <Replace ActionId="bz-cycle-next-recon" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RECON_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RECON_BZ" />
+        <Replace ActionId="bz-cycle-next-support" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SUPPORT_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SUPPORT_BZ" />
+        <Replace ActionId="bz-cycle-next-civilian" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_CIVILIAN_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_CIVILIAN_BZ" />
+        <Replace ActionId="bz-cycle-next-religious" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RELIGIOUS_BZ" Description="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RELIGIOUS_BZ" />
         <Replace ActionId="open-bz-lens-panel" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_LENS_PANEL_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_LENS_PANEL_BZ" />
         <Replace ActionId="open-bz-map-search" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_MAP_SEARCH_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_MAP_SEARCH_BZ" />
         <Replace ActionId="open-bz-city-panel" DeviceType="Keyboard" Name="LOC_UI_KBM_MAPPING_TOGGLE_CITY_LIST_PANEL_BZ" Description="LOC_UI_KBM_MAPPING_TOGGLE_CITY_LIST_PANEL_BZ" />
@@ -29,6 +36,20 @@
         <Replace ActionId="bz-capital-city" ContextId="Dual"/>
         <Replace ActionId="bz-capital-city" ContextId="Unit"/>
         <Replace ActionId="bz-capital-city" ContextId="World"/>
+        <Replace ActionId="bz-cycle-next-army" ContextId="Unit"/>
+        <Replace ActionId="bz-cycle-next-army" ContextId="World"/>
+        <Replace ActionId="bz-cycle-next-fleet" ContextId="Unit"/>
+        <Replace ActionId="bz-cycle-next-fleet" ContextId="World"/>
+        <Replace ActionId="bz-cycle-next-squadron" ContextId="Unit"/>
+        <Replace ActionId="bz-cycle-next-squadron" ContextId="World"/>
+        <Replace ActionId="bz-cycle-next-recon" ContextId="Unit"/>
+        <Replace ActionId="bz-cycle-next-recon" ContextId="World"/>
+        <Replace ActionId="bz-cycle-next-support" ContextId="Unit"/>
+        <Replace ActionId="bz-cycle-next-support" ContextId="World"/>
+        <Replace ActionId="bz-cycle-next-civilian" ContextId="Unit"/>
+        <Replace ActionId="bz-cycle-next-civilian" ContextId="World"/>
+        <Replace ActionId="bz-cycle-next-religious" ContextId="Unit"/>
+        <Replace ActionId="bz-cycle-next-religious" ContextId="World"/>
         <Replace ActionId="open-bz-lens-panel" ContextId="Unit"/>
         <Replace ActionId="open-bz-lens-panel" ContextId="World"/>
         <Replace ActionId="open-bz-map-search" ContextId="Unit"/>
@@ -76,6 +97,13 @@
     </InputContextConstraints>
     <InputActionDefaultGestures>
         <Replace ActionId="bz-capital-city" Index="0" GestureType="KBMouse" GestureData="KEY_HOME"/>
+        <Replace ActionId="bz-cycle-next-army" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_A"/>
+        <Replace ActionId="bz-cycle-next-fleet" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_F"/>
+        <Replace ActionId="bz-cycle-next-squadron" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_Q"/>
+        <Replace ActionId="bz-cycle-next-recon" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_X"/>
+        <Replace ActionId="bz-cycle-next-support" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_S"/>
+        <Replace ActionId="bz-cycle-next-civilian" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_C"/>
+        <Replace ActionId="bz-cycle-next-religious" Index="0" GestureType="KBMouse" GestureData="KEY_CONTROL+KEY_G"/>
         <Replace ActionId="open-bz-lens-panel" Index="0" GestureType="KBMouse" GestureData="KEY_MINUS"/>
         <Replace ActionId="open-bz-lens-panel" Index="1" GestureType="KBMouse" GestureData="KEY_NP_MINUS"/>
         <Replace ActionId="open-bz-map-search" Index="0" GestureType="KBMouse" GestureData="KEY_SHIFT+KEY_SLASH"/>

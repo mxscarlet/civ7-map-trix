@@ -70,6 +70,27 @@
         <Replace Tag="LOC_OPTIONS_GROUP_BZ_MODS">
             <Text>trixie’s mods</Text>
         </Replace>
+        <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_ARMY_BZ">
+            <Text>{LOC_CYCLE_NEXT}: {LOC_UNIT_ARMY_COMMANDER_NAME}</Text>
+        </Replace>
+        <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_FLEET_BZ">
+            <Text>{LOC_CYCLE_NEXT}: {LOC_UNIT_FLEET_COMMANDER_NAME}</Text>
+        </Replace>
+        <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SQUADRON_BZ">
+            <Text>{LOC_CYCLE_NEXT}: {LOC_UNIT_SQUADRON_COMMANDER_NAME}</Text>
+        </Replace>
+        <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RECON_BZ">
+            <Text>{LOC_CYCLE_NEXT}: {LOC_TAG_UNIT_CLASS_RECON}</Text>
+        </Replace>
+        <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_SUPPORT_BZ">
+            <Text>{LOC_CYCLE_NEXT}: {LOC_UNIT_CLASS_SUPPORT}</Text>
+        </Replace>
+        <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_CIVILIAN_BZ">
+            <Text>{LOC_CYCLE_NEXT}: {LOC_UNIT_CLASS_CIVILIAN}</Text>
+        </Replace>
+        <Replace Tag="LOC_UI_KBM_MAPPING_CYCLE_NEXT_RELIGIOUS_BZ">
+            <Text>{LOC_CYCLE_NEXT}: {LOC_TAG_UNIT_CLASS_RELIGIOUS}</Text>
+        </Replace>
         <Replace Tag="LOC_UI_KBM_MAPPING_TOGGLE_LENS_PANEL_BZ">
             <Text>{LOC_UI_MINIMAP_TITLE}: {LOC_UI_TOGGLE_LENS_PANEL}</Text>
         </Replace>

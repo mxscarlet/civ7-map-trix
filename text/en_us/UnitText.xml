@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Database>
+    <EnglishText>
+        <!-- English UnitText definitions for shell context -->
+        <!-- (not needed for other languages) -->
+        <Replace Tag="LOC_UNIT_ARMY_COMMANDER_NAME">
+            <Text>Army Commander</Text>
+        </Replace>
+        <Replace Tag="LOC_UNIT_FLEET_COMMANDER_NAME">
+            <Text>Fleet Commander</Text>
+        </Replace>
+        <Replace Tag="LOC_UNIT_SQUADRON_COMMANDER_NAME">
+            <Text>Squadron Commander</Text>
+        </Replace>
+        <Replace Tag="LOC_TAG_UNIT_CLASS_RECON">
+            <Text>Recon</Text>
+        </Replace>
+        <Replace Tag="LOC_UNIT_CLASS_SUPPORT">
+            <Text>Support</Text>
+        </Replace>
+        <Replace Tag="LOC_UNIT_CLASS_CIVILIAN">
+            <Text>Civilian</Text>
+        </Replace>
+        <Replace Tag="LOC_TAG_UNIT_CLASS_RELIGIOUS">
+            <Text>Religious</Text>
+        </Replace>
+    </EnglishText>
+</Database>
+<!-- vim: set sw=4 et : -->

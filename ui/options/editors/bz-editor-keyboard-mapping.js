@@ -1,5 +1,12 @@
 const BZ_KEYS_TO_ADD = [
     "bz-capital-city",
+    "bz-cycle-next-army",
+    "bz-cycle-next-fleet",
+    "bz-cycle-next-squadron",
+    "bz-cycle-next-recon",
+    "bz-cycle-next-support",
+    "bz-cycle-next-civilian",
+    "bz-cycle-next-religious",
     "open-bz-lens-panel",
     "open-bz-map-search",
     "open-bz-city-panel",
