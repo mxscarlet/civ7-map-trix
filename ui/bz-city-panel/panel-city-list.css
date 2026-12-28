@@ -34,59 +34,6 @@
 }
 .bz-city-list-panel .fxs-ring-meter__ring-left { background-position: left; }
 .bz-city-list-panel .fxs-ring-meter__ring-right { background-position: right; }
-.bz-city-list-entry .bz-town-focus .bz-city-list-bg {
-  border: 0.0555555556rem solid #4c5366;
-}
-.bz-city-list-entry.bz-town-is-growing .bz-town-focus[bz-town-focus] .bz-city-list-bg,
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_GROWTH"] .bz-city-list-bg {
-  background-color: var(--bz-color-growing-town-bg);
-  border-color: #5db60caa;
-}
-.bz-city-list-entry.bz-town-is-growing .bz-town-focus[bz-town-focus] .bz-icon,
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_GROWTH"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-growing-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_FACTORY"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-factory-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_FISHING"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-fishing-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_FORT"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-fort-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_GRANARY"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-farming-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_INN"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-hub-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_PRODUCTION"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-mining-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_RESORT"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-resort-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_TEMPLE"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-religious-center))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_TRADE"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-trading-outpost))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
-.bz-city-list-entry .bz-town-focus[bz-town-focus="PROJECT_TOWN_URBAN_CENTER"] .bz-icon {
-  filter: fxs-color-tint(var(--bz-color-urban-center))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
 
 .bz-mini-map .bz-city-button .mini-map__lens-button__icon {
   background-position: center top;
@@ -201,10 +148,6 @@
 .bz-city-list-entry.pressed .bz-city-connection-count.bz-count-island {
   filter: drop-shadow(0 0 0.333rem #5af);
 }
-.bz-city-list-entry .bz-city-list-bg {
-  border-radius: 50%;
-  background-color: #333640;
-}
 .bz-city-list-entry .bz-religion.bz-icon {
   background-size: 1.1111111111rem;
   border-radius: 50%;
@@ -241,8 +184,15 @@
   filter: saturate(0) contrast(0.5) brightness(1.33) fxs-color-tint(#60c000)
           drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
 }
+.bz-city-list-entry .bz-city-list-bg {
+  border-radius: 50%;
+  background-color: #333640;
+}
+.bz-city-list-entry .bz-town-focus .bz-city-list-bg {
+  border: 0.0555555556rem solid #4c5366;
+}
 .bz-city-list-entry.bz-city-has-damage .bz-city-list-bg,
-.bz-city-list-entry.bz-town-has-focus.bz-city-has-damage .bz-city-list-bg {
+.bz-city-list-entry.bz-town-is-growing.bz-city-has-damage .bz-city-list-bg {
   background-color: #cea92f;
   border: 0.0555555556rem solid #ffd663;
 }
@@ -251,7 +201,7 @@
   background-size: 70%;
 }
 .bz-city-list-entry .bz-city-list-unrest .bz-city-list-bg,
-.bz-city-list-entry.bz-town-has-focus .bz-city-list-unrest .bz-city-list-bg {
+.bz-city-list-entry.bz-town-is-growing .bz-city-list-unrest .bz-city-list-bg {
   background-color: #660600;
   border: 0.0555555556rem solid #990900;
 }
@@ -304,5 +254,53 @@
 .bz-city-list-entry:hover .bz-city-connection-count,
 .bz-city-list-entry.pressed .bz-city-connection-count {
   filter: drop-shadow(0 0.0555555556rem 0.0555555556rem black);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_FACTORY"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-factory-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_FISHING"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-fishing-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_FORT"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-fort-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_GRANARY"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-farming-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_INN"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-hub-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_PRODUCTION"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-mining-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_RESORT"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-resort-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_TEMPLE"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-religious-center))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_TRADE"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-trading-outpost))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry [bz-town-focus="PROJECT_TOWN_URBAN_CENTER"] .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-urban-center))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+}
+.bz-city-list-entry.bz-town-is-growing .bz-city-list-bg {
+  background-color: var(--bz-color-growing-town-bg);
+  border-color: #5db60caa;
+}
+.bz-city-list-entry.bz-town-is-growing .bz-town-focus .bz-icon {
+  filter: fxs-color-tint(var(--bz-color-growing-town))
+          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
 }
 /* vim: set sw=2 et : */
