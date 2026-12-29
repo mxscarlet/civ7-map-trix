@@ -180,10 +180,6 @@
 .bz-city-list-entry [bz-qkind] .bz-city-queue-turns {
   opacity: 1;
 }
-.bz-city-list-entry.bz-town-has-focus.bz-town-is-growing .bz-city-list-focus-icon {
-  filter: saturate(0) contrast(0.5) brightness(1.33) fxs-color-tint(#60c000)
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
-}
 .bz-city-list-entry .bz-city-list-bg {
   border-radius: 50%;
   background-color: #333640;
@@ -232,7 +228,6 @@
 .bz-city-growth-turns .bz-icon,
 .bz-city-queue-turns .bz-icon,
 .bz-city-unrest-turns .bz-icon,
-.bz-city-list-entry .bz-city-list-bg .bz-icon,
 .bz-city-list-entry:focus .bz-city-list-bg,
 .bz-city-list-entry:hover .bz-city-list-bg,
 .bz-city-list-entry.pressed .bz-city-list-bg,
@@ -255,45 +250,60 @@
 .bz-city-list-entry.pressed .bz-city-connection-count {
   filter: drop-shadow(0 0.0555555556rem 0.0555555556rem black);
 }
+/* queue/focus/unrest icons need deeper shadows for contrast */
+.bz-city-list-entry .bz-city-list-bg .bz-icon {
+  filter: drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
+}
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_FACTORY"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-factory-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_FISHING"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-fishing-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_FORT"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-fort-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_GRANARY"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-farming-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_INN"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-hub-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_PRODUCTION"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-mining-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_RESORT"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-resort-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_TEMPLE"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-religious-center))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_TRADE"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-trading-outpost))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry [bz-town-focus="PROJECT_TOWN_URBAN_CENTER"] .bz-icon {
   filter: fxs-color-tint(var(--bz-color-urban-center))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 .bz-city-list-entry.bz-town-is-growing .bz-city-list-bg {
   background-color: var(--bz-color-growing-town-bg);
@@ -301,6 +311,7 @@
 }
 .bz-city-list-entry.bz-town-is-growing .bz-town-focus .bz-icon {
   filter: fxs-color-tint(var(--bz-color-growing-town))
-          drop-shadow(0 0.0555555556rem 0.1111111111rem #000c);
+          drop-shadow(0 0.0555555556rem 0 #000c)
+          drop-shadow(0 0.0555555556rem 0.1111111111rem black);
 }
 /* vim: set sw=2 et : */
