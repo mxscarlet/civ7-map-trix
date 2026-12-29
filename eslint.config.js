@@ -73,6 +73,7 @@ export default [
                 UnitCoreClassTypes: "readonly",
                 Units: "readonly",
                 Visibility: "readonly",
+                WorldAnchors: "readonly",
                 WorldUI: "readonly",
                 clearInterval: "readonly",
                 clearTimeout: "readonly",

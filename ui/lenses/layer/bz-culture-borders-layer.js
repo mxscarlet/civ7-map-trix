@@ -1,13 +1,7 @@
-import LensManager, { LensLayerDisabledEventName, LensLayerEnabledEventName } from '/core/ui/lenses/lens-manager.js';
+import LensManager, { LensLayerEnabledEventName } from '/core/ui/lenses/lens-manager.js';
 import { OVERLAY_PRIORITY } from '/base-standard/ui/utilities/utilities-overlay.js';
 // load mini-map first to configure allowed layers for default lens
 import '/bz-map-trix/ui/mini-map/bz-panel-mini-map.js';
-
-// safely test whether a layer is enabled
-function isLayerEnabled(layerType) {
-    if (!LensManager.layers.get(layerType)) return false;
-    return LensManager.isLayerEnabled(layerType);
-}
 
 var BorderStyleTypes;
 (function (BorderStyleTypes) {
@@ -18,7 +12,6 @@ var BorderStyleTypes;
 })(BorderStyleTypes || (BorderStyleTypes = {}));
 
 const BZ_GRID_SIZE = GameplayMap.getGridWidth() * GameplayMap.getGridHeight();
-const BZ_GROUP_MAX = 65534;
 const BZ_VILLAGE_PRIMARY = 0xff000000;
 const BZ_VILLAGE_SECONDARY = 0xffffffff;
 const BZ_VILLAGE_STYLE = {
@@ -27,20 +20,12 @@ const BZ_VILLAGE_STYLE = {
     secondaryColor: BZ_VILLAGE_SECONDARY,
 };
 const thicknessZoomMultiplier = 3;
-function borderGroup(id) {
-    if (typeof id === "number") return id < 0 ? id : BZ_GROUP_MAX - id;
-    if (id.id == -1) return borderGroup(id.owner);
-    const city = Cities.get(id);
-    return city ? GameplayMap.getIndexFromLocation(city.location) : -1;
-}
 class bzCultureBordersLayer {
     constructor() {
         this.cultureOverlayGroup = WorldUI.createOverlayGroup("bzCultureBorderOverlayGroup", OVERLAY_PRIORITY.CULTURE_BORDER);
         this.borderOverlay = this.cultureOverlayGroup.addBorderOverlay(BZ_VILLAGE_STYLE);
-        this.openBorders = new Set();
+        this.borderStyle = new Map();
         this.lastZoomLevel = -1;
-        this.onLayerHotkeyListener = this.onLayerHotkey.bind(this);
-        this.onLensLayerDisabledListener = this.onLensLayerDisabled.bind(this);
         this.onLensLayerEnabledListener = this.onLensLayerEnabled.bind(this);
         const borderEvents = [
             Database.makeHash("DIPLOMACY_ACTION_DECLARE_WAR"),
@@ -56,10 +41,9 @@ class bzCultureBordersLayer {
                 this.borderOverlay.clearPlotGroups(plotIndex);
             }
             if (data.owner != PlayerIds.NO_PLAYER && Players.isAlive(data.owner)) {
-                const group = borderGroup(data.owner);
                 const style = this.getPlayerStyle(data.owner);
-                this.borderOverlay.setPlotGroups(plotIndex, group);
-                this.borderOverlay.setGroupStyle(group, style);
+                this.borderOverlay.setPlotGroups(plotIndex, data.owner);
+                this.borderOverlay.setGroupStyle(data.owner, style);
             }
         };
         this.onCameraChanged = (camera) => {
@@ -74,32 +58,30 @@ class bzCultureBordersLayer {
     getPlayerStyle(player) {
         if (typeof player === "number") player = Players.get(player);
         if (player.isIndependent) return BZ_VILLAGE_STYLE;
-        const style =
-            this.openBorders.has(player.id) ? BorderStyleTypes.Open :
-            player.isMajor ? BorderStyleTypes.Closed :
-            BorderStyleTypes.CityStateClosed;
+        const style = this.borderStyle.get(player.id) ?? BorderStyleTypes.Closed;
         const primaryColor = UI.Player.getPrimaryColorValueAsHex(player.id);
         const secondaryColor = UI.Player.getSecondaryColorValueAsHex(player.id);
         return { style, primaryColor, secondaryColor };
     }
     updateBorderStyles() {
         // update set of players with open borders
-        this.openBorders.clear();
+        this.borderStyle.clear();
         const localID = GameContext.localObserverID;
         const diploOpen = Database.makeHash("DIPLOMACY_ACTION_OPEN_BORDERS");
         // record open borders agreements
         Game.Diplomacy.getPlayerEvents(localID)
             .filter(e => e.actionType == diploOpen && e.initialPlayer == localID)
-            .forEach(e => this.openBorders.add(e.targetPlayer));
-        // record alliances
-        Players.getAlive()
-            .filter(p => p.isMajor && p.Diplomacy.hasAllied(localID))
-            .forEach(p => this.openBorders.add(p.id));
+            .forEach(e => this.borderStyle.set(e.targetPlayer, BorderStyleTypes.Open));
         // update styles
         for (const player of Players.getEverAlive()) {
-            const style = this.getPlayerStyle(player);
-            const group = borderGroup(player.id);
-            this.borderOverlay.setGroupStyle(group, style);
+            // determine border style
+            if (!player.isMajor) {
+                this.borderStyle.set(player.id, BorderStyleTypes.CityStateClosed);
+            } else if (player.Diplomacy.hasAllied(localID)) {
+                this.borderStyle.set(player.id, BorderStyleTypes.Open);
+            }
+            // set color and style
+            this.borderOverlay.setGroupStyle(player.id, this.getPlayerStyle(player));
         }
     }
     updateBorders() {
@@ -112,15 +94,13 @@ class bzCultureBordersLayer {
             const ownerID = GameplayMap.getOwner(loc.x, loc.y);
             const owner = Players.get(ownerID);
             if (!owner || !owner.isAlive || !owner.isIndependent) continue;
-            const group = borderGroup(ownerID);
-            this.borderOverlay.setPlotGroups(plotIndex, group);
+            this.borderOverlay.setPlotGroups(plotIndex, ownerID);
         }
         // update city overlays
         for (const player of Players.getAlive()) {
-            const group = borderGroup(player.id);
             for (const city of player.Cities?.getCities() ?? []) {
                 const cityPlots = city.getPurchasedPlots();
-                this.borderOverlay.setPlotGroups(cityPlots, group);
+                this.borderOverlay.setPlotGroups(cityPlots, player.id);
             }
         }
     }
@@ -130,13 +110,10 @@ class bzCultureBordersLayer {
         engine.on("DiplomacyEventStarted", this.onDiplomacyEvent);
         engine.on("DiplomacyEventEnded", this.onDiplomacyEvent);
         engine.on("PlotOwnershipChanged", this.onPlotOwnershipChanged);
-        window.addEventListener("layer-hotkey", this.onLayerHotkeyListener);
-        window.addEventListener(LensLayerDisabledEventName, this.onLensLayerDisabledListener);
         window.addEventListener(LensLayerEnabledEventName, this.onLensLayerEnabledListener);
         this.cultureOverlayGroup.setVisible(false);
     }
     applyLayer() {
-        if (isLayerEnabled("bz-city-borders-layer")) return;
         this.updateBorders();
         this.cultureOverlayGroup.setVisible(true);
     }
@@ -150,24 +127,6 @@ class bzCultureBordersLayer {
     getOptionName() {
         return "bzShowMapCultureBorders";
     }
-    onLayerHotkey(hotkey) {
-        if (hotkey.detail.name == "toggle-bz-culture-borders-layer") {
-            LensManager.toggleLayer("bz-culture-borders-layer");
-        }
-    }
-    onLensLayerDisabled(event) {
-        if (event.detail.layer == "bz-culture-borders-layer") {
-            // when Borders are off, City Limits must be off too
-            if (isLayerEnabled("bz-city-borders-layer")) {
-                LensManager.disableLayer("bz-city-borders-layer");
-            }
-        } else if (event.detail.layer == "bz-city-borders-layer") {
-            // when City Limits turn off, reapply Borders
-            if (isLayerEnabled("bz-culture-borders-layer")) {
-                this.applyLayer();
-            }
-        }
-    }
     onLensLayerEnabled(event) {
         if (event.detail.layer == "fxs-culture-borders-layer") {
             // replace the vanilla empire borders
@@ -175,13 +134,6 @@ class bzCultureBordersLayer {
             LensManager.enableLayer("bz-culture-borders-layer");
             // delay switch to avoid crashing Border Toggles
             setTimeout(() => LensManager.disableLayer("fxs-culture-borders-layer"));
-        } else if (event.detail.layer == "bz-city-borders-layer") {
-            // when City Limits are on, Borders must be on (but hidden)
-            if (isLayerEnabled("bz-culture-borders-layer")) {
-                this.removeLayer();
-            } else {
-                LensManager.enableLayer("bz-culture-borders-layer");
-            }
         }
     }
 }

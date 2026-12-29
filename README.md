@@ -1,4 +1,4 @@
-# Map Trix 4.3.1
+# Map Trix 4.4.0
 better map tools for Civilization VII
 
 ## better map tooltips
@@ -44,27 +44,28 @@ military, and recon units.
 (it opens and closes the city screen if you're already at the capital)
 
 every map menu, lens, and decoration layer has a hotkey:
-- `-` Lenses panel
+- `-` Lens Toggles
 - `0` Default lens
 - `1` Settler lens
 - `2` Continent lens
 - `3` Trade lens
 - `4` Appeal lens
 - `5` Discovery lens
-- `6` Religion lens
 - `7` Commander lens
-- `Shift+S` Settlements panel
+- `8` Religion lens
+- `Shift+\` Map Search
+- `Shift+S` Settlement List
 - `Shift+U` Unit List
-- `Shift+W` Wonders panel
+- `Shift+W` Wonder List
+- `Shift+Q` Conquest
+- `Shift+D` Discoveries
 - `Shift+B` Borders
 - `Shift+C` City Limits
-- `Shift+D` Discoveries
 - `Shift+F` Fortifications
 - `Shift+R` Religion
 - `Shift+X` Roads
 - `Shift+T` Terrain
 - `Shift+N` Wonders
-- `Shift+Q` Conquest
 
 ## localization
 supported languages:

@@ -1171,7 +1171,7 @@ class bzPlotTooltip {
         });
         if (this.yields.length < 2) return;
         // total
-        const name = "LOC_YIELD_BZ_TOTAL";
+        const name = "LOC_ATTR_TOTAL_YIELD";
         const type = this.district?.isUrbanCore ? BZ_ICON_URBAN :
             this.district ? BZ_ICON_RURAL : BZ_ICON_UNIMPROVED;
         // avoid fractions in total to avoid extra-wide columns

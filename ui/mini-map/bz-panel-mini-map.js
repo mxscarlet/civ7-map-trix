@@ -20,15 +20,14 @@ Controls.loadStyle("fs://game/bz-map-trix/ui/mini-map/bz-panel-mini-map.css");
 const LENS_CATALOG_OBJECT_NAME = "tracked-lens";
 
 const BZ_EXTRA_LAYERS = {
-    "fxs-discovery-lens": [ "bz-fortification-layer", "bz-route-layer", ],
-    "fxs-settler-lens": [ "bz-city-borders-layer", ],
-    "fxs-trade-lens": [ "bz-city-borders-layer", ],
+    "fxs-discovery-lens": ["bz-fortification-layer", "bz-route-layer"],
+    "dmt-map-tack-lens": ["bz-wonder-layer"],
 };
 const FXS_USER_CONFIG_LENSES = [
+    "fxs-settler-lens",
     "fxs-continent-lens",
     "fxs-discovery-lens",
     "fxs-general-appeal-lens",
-    "fxs-settler-lens",
 ];
 
 // fix Appeal lens input context
@@ -46,7 +45,7 @@ defineLegacyComponent("panel-general-appeal-legend", {
 
 // enable user configuration for vanilla lenses
 for (const lensType of FXS_USER_CONFIG_LENSES) {
-    const lens = LensManager.lenses.get(lensType)
+    const lens = LensManager.lenses.get(lensType);
     lens.blendEnabledLayersOnTransition = false;
     lens.useUserConfig = true;
     delete lens.skipCachingEnabledLayers;
@@ -93,14 +92,6 @@ LMproto.writeTrackedLayer = function(layerID, enable) {
     // TRIX: record lens type for non-default lenses
     const id = this.bzLayerID(layerID);  // encode lens type in ID
     LM_writeTrackedLayer.call(this, id, enable);
-    // TRIX: reconcile border layers
-    if (layerID == "bzShowMapCityBorders") {
-        const id = this.bzLayerID("bzShowMapCultureBorders");
-        LM_writeTrackedLayer.call(this, id, !enable);
-    } else if (layerID == "bzShowMapCultureBorders") {
-        const id = this.bzLayerID("bzShowMapCityBorders");
-        LM_writeTrackedLayer.call(this, id, false);
-    }
 }
 // patch LensManager.getActiveLayers
 const _LM_getActiveLayers = LMproto.getActiveLayers;
@@ -164,24 +155,30 @@ registerUnitLensSelector(selectReligionLens);
 for (const [lensType, lens] of LensManager.lenses.entries()) {
     const active = lens.activeLayers;
     const allowed = lens.allowedLayers;
+    const any = new Set([...active, ...allowed]);
     // add extra default layers
     const extra = new Set(BZ_EXTRA_LAYERS[lensType] ?? []);
     for (const layerType of extra) active.add(layerType);
-    // swap in modded borders
-    if (active.has("bz-city-borders-layer")) {
-        // already configured
-    } else if (active.has("fxs-city-borders-layer")) {
-        active.add("bz-city-borders-layer");
-    } else if (active.has("fxs-culture-borders-layer")) {
+    // replace vanilla layers with modded versions
+    if (active.has("fxs-culture-borders-layer") || any.has("fxs-city-borders-layer")) {
+        // empire and city borders active
         active.add("bz-culture-borders-layer");
-    } else if (active.has("fxs-discovery-layer")) {
-        active.add("bz-discovery-layer");
+        active.add("bz-city-borders-layer");
+    } else if (allowed.has("fxs-culture-borders-layer")) {
+        // empire borders allowed, city borders active
+        allowed.add("bz-culture-borders-layer");
+        active.add("bz-city-borders-layer");
     }
-    active.delete("fxs-city-borders-layer");
+    if (any.has("fxs-discovery-layer")) active.add("bz-discovery-layer");
+    // remove the vanilla layers
     active.delete("fxs-culture-borders-layer");
+    active.delete("fxs-city-borders-layer");
     active.delete("fxs-discovery-layer");
-    // add discovery layer to every lens that allows Resources
-    if (active.has("fxs-resource-layer") || allowed.has("fxs-resource-layer")) {
+    allowed.delete("fxs-culture-borders-layer");
+    allowed.delete("fxs-city-borders-layer");
+    allowed.delete("fxs-discovery-layer");
+    // also add discovery layer to every lens that allows Resources
+    if (any.has("fxs-resource-layer")) {
         active.add("bz-discovery-layer");
     }
     // fix Hex Grid configurability (use "allowed" instead of "active")
@@ -307,6 +304,8 @@ class bzPanelMiniMap {
             this.miniMapMaxWidth < this.miniMapWidth ?
             this.miniMapMaxWidthPx : this.miniMapWidthPx;
         this.component.miniMapButtonRow.style.alignSelf = "flex-start";
+        // create new stacking context (fixes City List tooltips)
+        this.component.miniMapButtonRow.style.zIndex = 0;
         // set up panel containers
         const containerize = (el, width, height) => {
             if (!el) return;
@@ -375,7 +374,13 @@ class bzPanelMiniMap {
             return;
         }
         switch (inputEvent.detail.name) {
+            case "mousebutton-right":
+                // right-click to close (unless a unit is selected)
+                if (UI.Player.getHeadSelectedUnit()) break;
+                // fall through
             case "keyboard-escape":
+                // escape to close
+                // (vanilla panel does this for "cancel" & "sys-menu")
                 if (this.component.chatPanelState) {
                     this.component.toggleChatPanel();
                 }
@@ -385,6 +390,7 @@ class bzPanelMiniMap {
                 // fall through
             case "cancel":
             case "sys-menu":
+                // also close the active subpanel
                 if (this.component.activeSubpanel) {
                     this.togglePanel();
                 }
@@ -411,6 +417,10 @@ class bzPanelMiniMap {
     onLayerHotkey(hotkey) {
         if (hotkey.detail.name == "toggle-fxs-conquest-layer") {
             LensManager.toggleLayer("fxs-conquest-layer");
+        } else if (hotkey.detail.name == "toggle-bz-culture-borders-layer") {
+            LensManager.toggleLayer("bz-culture-borders-layer");
+        } else if (hotkey.detail.name == "toggle-bz-city-borders-layer") {
+            LensManager.toggleLayer("bz-city-borders-layer");
         }
     }
 }

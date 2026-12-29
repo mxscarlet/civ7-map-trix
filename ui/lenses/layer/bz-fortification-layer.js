@@ -128,7 +128,7 @@ class bzFortificationLensLayer {
     }
     showInMinimap = {
         labelKey: "LOC_UI_MINI_MAP_BZ_FORTIFICATION",
-        sortOrder: 43
+        sortOrder: 44
     };
     getOptionName() {
         return "bzShowMapFortifications";

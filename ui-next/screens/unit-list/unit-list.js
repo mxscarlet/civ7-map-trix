@@ -9,7 +9,8 @@ import { ComponentID } from '../../../../core/ui/utilities/utilities-component-i
 import { Layout } from '../../../../core/ui/utilities/utilities-layout.js';
 import { Activatable } from '../../../../core/ui-next/components/activatable.js';
 import { AudioContextProvider } from '../../../../core/ui-next/components/audio-context-provider.js';
-import { CollapsibleContainer } from '../../../../core/ui-next/components/collapsible-container.js';
+import { bzCollapsibleContainer } from '/bz-map-trix/ui-next/screens/unit-list/bz-collapsible-container.js';
+// import { CollapsibleContainer } from '../../../../core/ui-next/components/collapsible-container.js';
 import { FiligreeTitle } from '../../../../core/ui-next/components/filigree-title.js';
 import { defineLegacyComponent } from '../../../../core/ui-next/components/fxs-solid-component.js';
 import { Hotkeys } from '../../../../core/ui-next/components/hotkeys.js';
@@ -64,52 +65,28 @@ const bzArmyTrix = bzActiveMods.has("bz-army-trix");
 const bzChevrons = bzArmyTrix ?
   (tier) => `url(fs://game/bz-army-trix/icons/bz-chevrons-${tier}.png)` :
   (tier) => `url(fs://game/unit_chevron-0${tier}.png)`;
-// TRIX: automated trade units
-const bzTagTypes = (tag) => GameInfo.TypeTags
-    .filter(e => e.Tag == tag).map(e => Game.getHash(e.Type));
-const bzTraderTypes = new Set(bzTagTypes("UNIT_CLASS_TRADE_ROUTE"));
 
+const BZ_VISIBLE_ROWS = 23;  // rows visible with standard scaling
+const BZ_OPEN_ROWS = 21;  // room for titles above & below, collapse larger sections
+const BZ_MERGE_ROWS = 10;  // avoid merging sections larger than this
+
+const DOMAIN_SORT_ORDER = {
+  DOMAIN_LAND: 0,
+  DOMAIN_SEA: 1,
+  DOMAIN_AIR: 2
+};
 const CORE_CLASS_SORT_ORDER = {
   LOC_UNIT_CLASS_MILITARY: 0,
   LOC_UNIT_CLASS_SUPPORT: 1,
   LOC_UNIT_CLASS_CIVILIAN: 2
 };
-const CORE_CLASS_LENGTH = Object.keys(CORE_CLASS_SORT_ORDER).length;
-const BZ_DOMAIN_SORT_ORDER = {
-  DOMAIN_LAND: 0,
-  DOMAIN_AIR: 1,
-  DOMAIN_SEA: 2
-};
-const BZ_COMMAND_GROUPS = {
-  base: "LOC_UNIT_LIST_COMMANDER_TITLE",
-  DOMAIN_LAND: "LOC_UNIT_LIST_COMMANDER_TITLE",
-  DOMAIN_AIR: "{LOC_PEDIA_PAGEGROUP_COMMAND_UNITS_NAME} • {LOC_TAG_UNIT_CLASS_AIRCRAFT}",
-  DOMAIN_SEA: "{LOC_PEDIA_PAGEGROUP_COMMAND_UNITS_NAME} • {LOC_TAG_UNIT_CLASS_NAVAL}",
-};
-const BZ_MILITARY_GROUPS = {
-  base: "LOC_UNIT_CLASS_MILITARY",
-  DOMAIN_LAND: "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_LAND}",
-  DOMAIN_AIR: "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_AIRCRAFT}",
-  DOMAIN_SEA: "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_NAVAL}",
-};
-const sortUnits = (a, b) => {
-  if (a.isCommander !== b.isCommander) {
-    return a.isCommander ? -1 : 1;
-  }
-  const classComparison = (CORE_CLASS_SORT_ORDER[a.coreClass] ?? CORE_CLASS_LENGTH) - (CORE_CLASS_SORT_ORDER[b.coreClass] ?? CORE_CLASS_LENGTH);
-  if (classComparison !== 0) {
-    return classComparison;
-  }
-  // TRIX
-  const domainComparison =
-    (BZ_DOMAIN_SORT_ORDER[a.bzDomain] ?? -1) - (BZ_DOMAIN_SORT_ORDER[b.bzDomain] ?? -1);
-  if (domainComparison) return domainComparison;
-  const nameComparison = Locale.compare(a.name, b.name);
-  if (nameComparison !== 0) {
-    return nameComparison;
-  }
-  return a.tier - b.tier;
-};
+const _CORE_CLASS_LENGTH = Object.keys(CORE_CLASS_SORT_ORDER).length;
+const sortUnits = (a, b) =>
+  (DOMAIN_SORT_ORDER[a.domain] ?? -1) - (DOMAIN_SORT_ORDER[b.domain] ?? -1) ||
+  +b.isCommander - +a.isCommander ||
+    a.tier - b.tier ||
+    b.promotions - a.promotions ||
+    Locale.compare(a.name, b.name);
 const filter = (unit, filter2, textSearch) => {
   if (textSearch.trim().length <= 0) return true;
   return filter2.has(unit.id.id.toString());
@@ -189,7 +166,7 @@ const UnitListEntry = (props) => {
   const MEDIUM_HEALTH_THRESHOLD = 0.75;
   const LOW_HEALTH_THRESHOLD = 0.5;
   const model = useUnitListModel();
-  const max_w = Configuration.getUser().uiFontScale < 3 ? 150 : 120;
+  // const max_w = Configuration.getUser().uiFontScale < 3 ? 150 : 120;
   const isFocused = createMemo(() => model.focusedUnitIndex() == props.unit.id.id);
   const [root, setRoot] = createSignal();
   const focusManager = FocusManager.get();
@@ -271,7 +248,7 @@ const UnitListEntry = (props) => {
   });
   return [(() => {
     var _el$3 = _tmpl$8();
-    // TRIX: move this to CollapsibleContainer, one per group
+    // TRIX: move this to CollapsibleContainer, one per section
     // insert(_el$3, createComponent(AudioContextProvider, {
     //   segment: "UnitList",
     //   get children() {
@@ -329,12 +306,14 @@ const UnitListEntry = (props) => {
                         get text() {
                           return unitData().name;
                         },
-                        "class": "text-xs truncate",
-                        get style() {
-                          return {
-                            "max-width": Layout.pixels(max_w - props.indentLevel * 24)
-                          };
-                        }
+                        "class": "text-xs truncate font-fit-shrink max-w-40 relative",
+                        // TRIX: max-w-40 is simpler and fits better
+                        // "class": "text-xs truncate",
+                        // get style() {
+                        //   return {
+                        //     "max-width": Layout.pixels(max_w - props.indentLevel * 24)
+                        //   };
+                        // }
                       }), null);
                       insert(_el$7, createComponent(Show, {
                         get when() {
@@ -344,7 +323,7 @@ const UnitListEntry = (props) => {
                           const tier = unitData().tier;
                           const chevrons = bzChevrons(unitData().tier);
                           return createComponent(Icon, {
-                            "class": "bz-chevrons bz-icon size-4 ml-1 relative",
+                            "class": "bz-chevrons bz-icon size-4 ml-1 relative flex-none",
                             get classList() {
                               return {
                                 "bz-upgrade-available": !!unitData().bzUpgradeAvailable,
@@ -384,7 +363,8 @@ const UnitListEntry = (props) => {
                         get children() {
                           var _el$9 = _tmpl$3(), _el$10 = _el$9.firstChild;
                           createRenderEffect((_p$) => {
-                            var _v$ = "bg-black h-1\\.5 w-10 mt-1 " + unitHealthStatus(), _v$2 = `${unitHealth()}%`;
+                            var _v$ = "bg-black h-1\\.5 w-18 mt-1 " + unitHealthStatus(), _v$2 = `${unitHealth()}%`;  // TRIX
+                            // var _v$ = "bg-black h-1\\.5 w-10 mt-1 " + unitHealthStatus(), _v$2 = `${unitHealth()}%`;
                             _v$ !== _p$.e && className(_el$9, _p$.e = _v$);
                             _v$2 !== _p$.t && ((_p$.t = _v$2) != null ? _el$10.style.setProperty("width", _v$2) : _el$10.style.removeProperty("width"));
                             return _p$;
@@ -632,6 +612,142 @@ const UnitListEntry = (props) => {
     })
   })];
 };
+const UnitListSection = (props) => {
+  // unit tracking
+  const units = new Set();
+  props.sectionUnits.forEach(e => {
+    units.add(e.id.id);
+    e.packedUnits.forEach(u => units.add(u.id));
+  });
+  // returns null when no valid unit is selected
+  const isUnitInSection = (localID) => localID == null ? null : units.has(localID);
+  // selection tracking
+  const [selectedUnit, setSelectedUnit] = createSignal(UI.Player.getHeadSelectedUnit());
+  const [isSectionSelected, setIsSectionSelected] =
+    createSignal(isUnitInSection(selectedUnit()?.id));
+  // collapsible state
+  const initiallyCollapsed = props.sectionUnits.initiallyCollapsed;
+  const initiallyOpen = isSectionSelected() ?? !initiallyCollapsed;
+  // progressive rendering to reduce lag
+  const [visibleLimit, setVisibleLimit] = createSignal(0);
+  const UNIT_WAIT = bzArmyTrix ? 1000 : 500;  // TODO: time constants
+  let limit = null;
+  createEffect(() => {
+    const startTime = performance.now();
+    const waitTime = Math.max(startTime, props.animationTime);
+    const primeRows = isSectionSelected() ?
+      BZ_VISIBLE_ROWS : props.sectionUnits.primeRows ?? 0;
+    const primeTime = startTime + (startTime < props.animationTime ? 0 : 150);
+    const hiddenWait = initiallyOpen ? 0 : 250;  // TODO: time constants
+    const unitWait = startTime < props.animationTime ?  0 : UNIT_WAIT;
+    const fillTime = waitTime + hiddenWait + unitWait;
+    let request;
+    const fetchUnits = () => {
+      if (performance.now() < primeTime) {
+        // wait for unit animations to start
+      } else if (limit == null) {
+        // prime the list with a creenful of each section
+        limit = Math.min(primeRows, units.size);
+        setVisibleLimit(limit);
+      } else if (performance.now() < fillTime) {
+        // wait for unit animations to finish
+      } else {
+        limit = units.size;
+        setVisibleLimit(limit);
+      }
+      if (limit < units.size) request = delayByFrame(fetchUnits);
+    };
+    request = delayByFrame(fetchUnits);
+    onCleanup(() => {
+      if (request != null) {
+        window.cancelAnimationFrame(request);
+      }
+    });
+  });
+  const onUnitSelect = (id) => {
+    if (!id || !ComponentID.isValid(id)) id == null;
+    const inSection = isUnitInSection(id?.id);
+    if (inSection != null) {
+      if (inSection) {
+        // dispatch selection to the collapsible container
+        window.dispatchEvent(new CustomEvent("bz-collapsible-container-select", {
+          detail: { list: "bz-unit-list", section: props.section }
+        }));
+      }
+    }
+    setIsSectionSelected(inSection);
+    setSelectedUnit(id);
+  }
+  onMount(() => {
+    UnitSelection.onRaise.on(onUnitSelect);
+    onCleanup(() => {
+      UnitSelection.onRaise.off(onUnitSelect);
+    });
+  });
+  return createComponent(VSlot, {
+    get name() {
+      return props.titleText;
+    },
+    get children() {
+      return createComponent(bzCollapsibleContainer, {
+        list: "bz-unit-list",
+        get section() {
+          return props.section;
+        },
+        get titleText() {
+          return props.titleText;
+        },
+        "class": "w-full h-auto mb-1",
+        headerClass: "text-xs",
+        disableFocus: false,
+        centerTitle: true,
+        get initiallyCollapsed() {  // TRIX
+          const isSelected = isSectionSelected();
+          if (isSelected != null) return !isSelected;
+          return initiallyCollapsed;
+        },
+        // TRIX: move audio context here
+        children: () => createComponent(AudioContextProvider, {
+          segment: "UnitList",
+          get children() {
+            return [(() => {
+              var _el$23 = _tmpl$6();
+              _el$23.style.setProperty("background", "rgba(77, 83, 102, 0.30)");
+              return _el$23;
+            })(), createComponent(For, {
+              get each() {
+                return props.sectionUnits;
+              },
+              children: (unit, index) => createComponent(Show, {
+                get when() {
+                  if (!visibleLimit()) return false;
+                  const visible = props.sectionUnits.slice(0, index())
+                    .reduce((a, u) => a + 1 + u.packedUnits.length, 0);
+                  return visible < visibleLimit() || unit.id.id == selectedUnit()?.id;
+                },
+                get children() {
+                  return createComponent(UnitListEntry, {
+                    unit,
+                    indentLevel: 0,
+                    get filteredUnits() {
+                      return props.filteredUnits;
+                    },
+                    get textSearch() {
+                      return props.textSearch;
+                    },
+                    get setUnitToSelect() {
+                      return props.setUnitToSelect;
+                    }
+                  });
+                }
+              })
+            })];
+          }
+        })
+      });
+    }
+  });
+};
 const UnitListComponent = () => {
   const model = useUnitListModel();
   const [textFilter, setTextFilter] = createSignal("");
@@ -643,24 +759,36 @@ const UnitListComponent = () => {
   };
   const localPlayerID = useLocalPlayerId();  // TRIX
   const bzShowingDebug = createMemo(() => UI.isDebugPlotInfoVisible());
-  const unitGroups = createMemo(() => {
-    const groups = {
+  const unitSections = createMemo(() => {
+    const sections = {
       LOC_UNIT_LIST_COMMANDER_TITLE: [],
-      "{LOC_PEDIA_PAGEGROUP_COMMAND_UNITS_NAME} • {LOC_TAG_UNIT_CLASS_AIRCRAFT}": [],
-      "{LOC_PEDIA_PAGEGROUP_COMMAND_UNITS_NAME} • {LOC_TAG_UNIT_CLASS_NAVAL}": [],
+      LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME: [],  // Air Combat
+      LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE: [],  // Naval Carriers
+      LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME: [],  // Naval Combat
       // commanders: [],
-      LOC_UNIT_CLASS_MILITARY: [],
-      "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_LAND}": [],
-      "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_AIRCRAFT}": [],
-      "{LOC_UNIT_CLASS_MILITARY} • {LOC_TAG_UNIT_CLASS_NAVAL}": [],
+      LOC_UNIT_CLASS_MILITARY: [],  // Military
+      LOC_TAG_UNIT_CLASS_CAVALRY: [],  // Cavalry
+      LOC_TAG_UNIT_CLASS_INFANTRY: [],  // Infantry
+      LOC_TAG_UNIT_CLASS_SIEGE: [],  // Siege
+      LOC_TAG_UNIT_CLASS_RANGED: [],  // Ranged
+      LOC_TAG_UNIT_CLASS_NAVAL: [],  // Naval Units
+      LOC_TAG_UNIT_CLASS_LIGHT: [],  // Light Naval
+      LOC_TAG_UNIT_CLASS_HEAVY: [],  // Heavy Naval
+      LOC_KEYWORD_ABILITY_STEALTH: [],  // Stealth
       // military: [],
+      LOC_TAG_UNIT_CLASS_RECON: [],  // Recon
+      LOC_RESOURCECLASS_TREASURE_NAME: [],  // Treasure
       LOC_UNIT_CLASS_SUPPORT: [],
       // support: [],
+      LOC_TAG_UNIT_CLASS_RELIGIOUS: [],
+      LOC_TAG_UNIT_CLASS_GREATPERSON: [],
       LOC_UNIT_CLASS_CIVILIAN: [],
+      LOC_CULTURAL_NAME: [],
+      LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE: [],
       // civilian: [],
       LOC_COMMERCE_TRADE_ROUTES_TITLE: [],  // TRIX
-      packed: [],  // TRIX
-      invalid: [],  // TRIX
+      _packed: [],  // TRIX
+      _invalid: [],  // TRIX
     };
     for (const unit of model.data.units) {
       // if (!unitIsValid(unit) || !filter(unit, searchResults(), textFilter())) {
@@ -669,66 +797,116 @@ const UnitListComponent = () => {
       if (!filter(unit, searchResults(), textFilter())) continue;
       if (!unitIsValid(unit)) {
         if (unit.armyId?.owner == localPlayerID()) {
-          groups.packed.push(unit);
+          sections._packed.push(unit);
         } else {
-          groups.invalid.push(unit);
+          sections._invalid.push(unit);
         }
-      } else if (unit.isCommander) {
-        const domain = unit.bzDomain;
-        const key = BZ_COMMAND_GROUPS[domain] ?? BZ_COMMAND_GROUPS.base;
-        groups[key].push(unit);
-      } else if (unit.coreClass == "LOC_UNIT_CLASS_MILITARY") {
-        const domain = unit.bzDomain;
-        const key = BZ_MILITARY_GROUPS[domain] ?? BZ_MILITARY_GROUPS.base;
-        groups[key].push(unit);
-      } else if (unit.coreClass == "LOC_UNIT_CLASS_SUPPORT") {
-        groups.LOC_UNIT_CLASS_SUPPORT.push(unit);
-      } else if (bzTraderTypes.has(unit.type)) {
-        groups.LOC_COMMERCE_TRADE_ROUTES_TITLE.push(unit);
+      } else if (unit.bzUnitClassName) {
+        sections[unit.bzUnitClassName].push(unit);
       } else {
-        groups.LOC_UNIT_CLASS_CIVILIAN.push(unit);
+        sections[unit.coreClass].push(unit);
       }
     }
-    // sort groups before merging small clusters
-    for (const group of Object.values(groups)) {
-      group.sort(sortUnits);
+    // sort sections before merging small clusters
+    for (const section of Object.values(sections)) {
+      section.sort(sortUnits);
+      section.size = section.reduce((a, u) => a + 1 + u.packedUnits.length, 0);
     }
-    const consolidateGroups = (cluster, size) => {
-      const total = Object.values(cluster)
-        .map(key => groups[key]?.length ?? 0)
-        .reduce((a, c) => a + c, 0);
-      if (size < total) return;
-      for (const key of Object.values(cluster)) {
-        if (key == cluster.base) continue;
-        groups[cluster.base].push(...groups[key] ?? []);
-        groups[key] = [];
+    // merge small sections
+    const merge = (target, ...sources) => {
+      if (target == null) {
+        target = [];
+        target.size = 0;
+      }
+      for (const source of sources) {
+        target.push(...source);
+        target.size += source.size;
+        source.splice(0);
+        source.size = 0;
+      }
+      return target;
+    }
+    const collapse = (...ss) => ss.forEach(s => s.initiallyCollapsed = true);
+    // merge command unit classes
+    const army = sections.LOC_UNIT_LIST_COMMANDER_TITLE;
+    const squadron = sections.LOC_PEDIA_PAGEGROUP_AIR_COMBAT_UNITS_NAME;
+    const carrier = sections.LOC_TUTORIAL_AIRCRAFT_CARRIER_INTRO_TITLE;
+    const fleet = sections.LOC_PEDIA_PAGEGROUP_NAVAL_COMBAT_UNITS_NAME;
+    if (carrier.size <= BZ_MERGE_ROWS && squadron.size + carrier.size <= BZ_OPEN_ROWS) {
+      merge(squadron, carrier);
+      if (squadron.size <= BZ_MERGE_ROWS && army.size + squadron.size <= BZ_OPEN_ROWS) {
+        merge(army, squadron);
+        if (fleet.size <= BZ_MERGE_ROWS && army.size + fleet.size <= BZ_OPEN_ROWS) {
+          merge(army, fleet);
+        }
       }
     }
-    // 20 units is about a screenful
-    consolidateGroups(BZ_COMMAND_GROUPS, 20 - groups.packed.length);
-    consolidateGroups(BZ_MILITARY_GROUPS, 20);
-    return groups;
-  });
-  const [bzSelectedUnit, bzSetSelectedUnit] =
-    createSignal(UI.Player.getHeadSelectedUnit());
-  const bzSelectedGroup = createMemo(() => {
-    const id = bzSelectedUnit();
-    const unit = id && model.findUnit(id.id, model.data.units);
-    if (!unit) return;
-    for (const [key, group] of Object.entries(unitGroups())) {
-      if (group.find(u => u.id.id == unit.id.id)) {
-        if (key == "packed") break;
-        return key;
+    // merge military unit classes
+    const land = sections.LOC_UNIT_CLASS_MILITARY;
+    const cavalry = sections.LOC_TAG_UNIT_CLASS_CAVALRY;
+    const infantry = sections.LOC_TAG_UNIT_CLASS_INFANTRY;
+    const siege = sections.LOC_TAG_UNIT_CLASS_SIEGE;
+    const ranged = sections.LOC_TAG_UNIT_CLASS_RANGED;
+    const nland = land.size + cavalry.size + infantry.size + siege.size + ranged.size;
+    const sea = sections.LOC_TAG_UNIT_CLASS_NAVAL;
+    const heavy = sections.LOC_TAG_UNIT_CLASS_HEAVY;
+    const light = sections.LOC_TAG_UNIT_CLASS_LIGHT;
+    const nsea = sea.size + heavy.size + light.size;
+    if (nsea <= BZ_MERGE_ROWS && nland + nsea <= BZ_VISIBLE_ROWS) {
+      // all military units (land and naval)
+      merge(land, cavalry, infantry, siege, ranged, sea, heavy, light);
+    } else {
+      if (nland <= BZ_VISIBLE_ROWS) {
+        // all land military units
+        merge(land, cavalry, infantry, siege, ranged);
+      } else {
+        const msize = land.size + cavalry.size + infantry.size;
+        const rsize = land.size + siege.size + ranged.size;
+        if (msize <= rsize && msize <= BZ_VISIBLE_ROWS) {
+          // all cavalry and infantry
+          merge(land, cavalry, infantry);
+        } else if (rsize <= BZ_VISIBLE_ROWS) {
+          merge(land, siege, ranged);
+        }
+      }
+      // all naval units
+      if (nsea <= BZ_VISIBLE_ROWS) merge(sea, heavy, light);
+    }
+    // collapse military sections with class breakdowns
+    if (cavalry.size || infantry.size || siege.size || ranged.size) {
+      collapse(land, cavalry, infantry, siege, ranged);
+    }
+    if (heavy.size || light.size) collapse(sea, heavy, light);
+    // merge civilian unit classes
+    const great = sections.LOC_TAG_UNIT_CLASS_GREATPERSON;
+    const civilian = sections.LOC_UNIT_CLASS_CIVILIAN;
+    const cultural = sections.LOC_CULTURAL_NAME;
+    const trade = sections.LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE;
+    const nciv = great.size + civilian.size + cultural.size + trade.size;
+    if (nciv <= BZ_OPEN_ROWS && nciv != great.size && nciv != cultural.size && nciv != trade.size) {
+      // only merge civilians if there are multiple types
+      // sections.LOC_UNIT_CLASS_CIVILIAN = merge(null, great, civilian, cultural, trade);
+    }
+    // collapse trade units (caravans and ships)
+    collapse(sections.LOC_COMMERCE_TRADE_ROUTES_TITLE);
+    // mark additional properties: isCommand, isCollapsed, prime
+    let primeRows = 0;
+    for (const [section, units] of Object.entries(sections)) {
+      // skip empty and internal sections
+      const isInternal = units.isInternal = section[0] == "_";
+      if (isInternal || !units.size) continue;
+      // collapse large sections
+      const isCommand = units.isCommand ||= !!units[0]?.isCommander;
+      const initiallyCollapsed =
+        units.initiallyCollapsed ||= BZ_OPEN_ROWS < units.size && !isCommand;
+      // count prime rows
+      if (initiallyCollapsed || BZ_VISIBLE_ROWS <= primeRows) {
+        units.primeRows = 0;
+      } else {
+        primeRows += units.primeRows = Math.min(BZ_VISIBLE_ROWS, units.size);
       }
     }
-  });
-  const startCollapsed = createMemo(() => {
-    // return unitGroups().commanders.length + unitGroups().military.length + unitGroups().support.length + unitGroups().civilian.length > 50;
-    // TRIX: count packed units too
-    const total = Object.values(unitGroups())
-      .map(g => g.length)
-      .reduce((a, c) => a + c, 0);
-    return 50 < total - unitGroups().invalid.length;
+    return sections;
   });
   const handleEngineInput = (inputEvent) => {
     if (inputEvent.detail.name == "mousewheel-up" || inputEvent.detail.name == "mousewheel-down") {
@@ -745,11 +923,10 @@ const UnitListComponent = () => {
     }
     return;
   };
-  const onUnitSelect = (id) => {
+  const onUnitSelect = () => {
     if (IsControllerActive()) {
       onClose();
     }
-    if (id && ComponentID.isValid(id)) bzSetSelectedUnit(id);
   };
   let hasPoppedContext = false;
   const onClose = () => {
@@ -809,7 +986,9 @@ const UnitListComponent = () => {
       }
     }
   });
+  let animationTime = null;
   onMount(() => {
+    animationTime = performance.now() + 500;  // TODO: time constants
     window.addEventListener(InputEngineEventName, captureEngineInput, true);
     window.addEventListener(NavigateInputEventName, onNavigate, true);
     window.addEventListener(SocialPanelOpenEventName, onClose);
@@ -823,6 +1002,7 @@ const UnitListComponent = () => {
     //   UI.Player.deselectAllUnits();
     // }
     onCleanup(() => {
+      animationTime = null;
       window.removeEventListener(InputEngineEventName, captureEngineInput, true);
       window.removeEventListener(NavigateInputEventName, onNavigate, true);
       window.removeEventListener(SocialPanelOpenEventName, onClose);
@@ -897,7 +1077,7 @@ const UnitListComponent = () => {
             reserveSpace: true,
             useProxy: true,
             get children() {
-              const bzGroupTitle = (key, count) => {
+              const bzSectionTitle = (key, count) => {
                 const title = Locale.stylize(key);
                 if (!bzShowingDebug()) return title;
                 return Locale.compose("LOC_BZ_PARENTHESIS", title, count);
@@ -905,69 +1085,38 @@ const UnitListComponent = () => {
               return createComponent(VSlot, {
                 "class": "flex-auto flex-col",
                 get children() {
+                  // get visible sections
+                  const sections = unitSections();
+                  const keys = [...Object.keys(sections)]
+                    .filter(key => sections[key].length && !sections[key].isInternal);
+                  // create all sections
                   return createComponent(For, {
                     get each() {
-                      return Object.keys(unitGroups());
+                      return keys;
                     },
                     children: (key) => {
-                      return createComponent(VSlot, {
-                        get children() {
-                          const group = unitGroups()[key];
-                          return createComponent(Show, {
-                            get when() {
-                              return group.length && key.includes("LOC_");  // TRIX
-                              // return group.length > 0;
-                            },
-                            get children() {
-                              return createComponent(CollapsibleContainer, {
-                                get titleText() {
-                                  return bzGroupTitle(key, group.length);
-                                },
-                                "class": "w-full h-auto mb-1",
-                                headerClass: "text-xs",
-                                disableFocus: false,
-                                centerTitle: true,
-                                get initiallyCollapsed() {
-                                  // open unless another group is selected
-                                  const group = bzSelectedGroup();
-                                  if (group) return key != group;
-                                  if (key.includes("COMMAND")) return false;
-                                  if (key.includes("CIVILIAN")) return false;
-                                  if (key.includes("TRADE_ROUTE")) return true;
-                                  return startCollapsed();
-                                },
-                                // TRIX: move audio context here
-                                children: () => createComponent(AudioContextProvider, {
-                                  segment: "UnitList",
-                                  get children() {
-                                    return [(() => {
-                                      var _el$23 = _tmpl$6();
-                                      _el$23.style.setProperty("background", "rgba(77, 83, 102, 0.30)");
-                                      return _el$23;
-                                    })(), createComponent(For, {
-                                      get each() {
-                                        return group;
-                                      },
-                                      children: (unit) => createComponent(UnitListEntry, {
-                                        unit,
-                                        indentLevel: 0,
-                                        get filteredUnits() {
-                                          return searchResults();
-                                        },
-                                        get textSearch() {
-                                          return textFilter();
-                                        },
-                                        autoFocus: false,
-                                        setUnitToSelect
-                                      })
-                                    })];
-                                  }
-                                }),
-                              });
-                            }
-                          });
-                        }
-                      });
+                      const units = sections[key];
+                      return [createComponent(UnitListSection, {
+                        get animationTime() {
+                          return animationTime;
+                        },
+                        get section() {
+                          return key;
+                        },
+                        get titleText() {
+                          return bzSectionTitle(key, bzShowingDebug ? units.size : null);
+                        },
+                        get sectionUnits() {
+                          return units;
+                        },
+                        get filteredUnits() {
+                          return searchResults();
+                        },
+                        get textSearch() {
+                          return textFilter();
+                        },
+                        setUnitToSelect
+                      })];
                     },
                   });
                 }
@@ -993,7 +1142,21 @@ const UnitListComponent = () => {
 };
 const UnitListPanel = ComponentRegistry.register({
   name: "UnitList",
-  createInstance: UnitListComponent
+  createInstance: UnitListComponent,
+  images: [
+    // unit-list
+    "blp:Action_Delete",
+    "blp:Action_Heal",
+    "blp:Action_Move",
+    "blp:Action_Skip",
+    "blp:Action_Sleep",
+    "blp:Action_Wake",
+    "blp:hud_turn-timer",
+    "blp:turn_icon",
+    // bz-collapsible-container
+    "blp:base_component-arrow",
+    "blp:base_minitab-endcap",
+  ],
 });
 defineLegacyComponent("panel-unit-list", {
   classNames: ["relative", "unit-list-panel"],
