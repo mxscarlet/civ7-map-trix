@@ -201,7 +201,7 @@ class bzCityListPanel extends MinimapSubpanel {
                 "entry.queueProgress",
             );
             Databind.classToggle(queueBG, "invisible", "!{{entry.queueIcon}}");
-            Databind.classToggle(queueTurns, "hidden", "!{{entry.queueIcon}}");
+            Databind.classToggle(queueTurns, "hidden", "{{entry.queueTurns}}==-1");
             queue.appendChild(queueTurns);
             stats.appendChild(queue);
             // town focus
@@ -224,7 +224,7 @@ class bzCityListPanel extends MinimapSubpanel {
             stats.appendChild(focus);
             // connections
             const conn = document.createElement("div");
-            Databind.classToggle(conn, "hidden", "!!{{entry.queueIcon}}");
+            Databind.classToggle(conn, "hidden", "{{entry.queueTurns}}!=-1");
             conn.classList.value = "bz-city-list-connections flex";
             function connectionCounter(style, n, tooltip, color, tint, geo) {
                 const column = document.createElement("div");

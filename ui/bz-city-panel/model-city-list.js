@@ -322,6 +322,8 @@ class bzCityListModel {
                     isGrowing ? `${entry.focusTooltip}[n] [n]${tooltip}` : tooltip;
             }
             entry.focusIcon = UI.getIcon(entry.focusType, "FLAT");
+            entry.queueTurns = -1;
+            entry.queueProgress = 0;
         } else {
             // city build queue
             const kind = city.BuildQueue.currentProductionKind;
