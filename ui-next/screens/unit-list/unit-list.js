@@ -783,7 +783,7 @@ const UnitListComponent = () => {
       LOC_TAG_UNIT_CLASS_RELIGIOUS: [],
       LOC_TAG_UNIT_CLASS_GREATPERSON: [],
       LOC_UNIT_CLASS_CIVILIAN: [],
-      LOC_AGE_EXPLORATION_NAME: [],
+      LOC_CULTURAL_NAME: [],
       LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE: [],
       // civilian: [],
       LOC_COMMERCE_TRADE_ROUTES_TITLE: [],  // TRIX
@@ -880,12 +880,12 @@ const UnitListComponent = () => {
     // merge civilian unit classes
     const great = sections.LOC_TAG_UNIT_CLASS_GREATPERSON;
     const civilian = sections.LOC_UNIT_CLASS_CIVILIAN;
-    const explore = sections.LOC_AGE_EXPLORATION_NAME;
+    const cultural = sections.LOC_CULTURAL_NAME;
     const trade = sections.LOC_TAG_UNIT_CLASS_MAKE_TRADE_ROUTE;
-    const nciv = great.size + civilian.size + explore.size + trade.size;
-    if (nciv <= BZ_OPEN_ROWS && nciv != great.size && nciv != explore.size && nciv != trade.size) {
+    const nciv = great.size + civilian.size + cultural.size + trade.size;
+    if (nciv <= BZ_OPEN_ROWS && nciv != great.size && nciv != cultural.size && nciv != trade.size) {
       // only merge civilians if there are multiple types
-      sections.LOC_UNIT_CLASS_CIVILIAN = merge(null, great, civilian, explore, trade);
+      // sections.LOC_UNIT_CLASS_CIVILIAN = merge(null, great, civilian, cultural, trade);
     }
     // collapse trade units (caravans and ships)
     collapse(sections.LOC_COMMERCE_TRADE_ROUTES_TITLE);
