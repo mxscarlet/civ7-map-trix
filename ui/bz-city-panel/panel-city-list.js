@@ -335,5 +335,22 @@ Controls.define("bz-city-panel", {
     description: "City Panel",
     classNames: ["bz-city-panel", "relative"],
     styles: [styles],
+    images: [
+        "blp:cPromo_level_circle_rad",
+        "blp:focus_farm_flaticon",
+        "blp:focus_fort_flaticon",
+        "blp:focus_growth_flaticon",
+        "blp:focus_hub_flaticon",
+        "blp:focus_mining_flaticon",
+        "blp:focus_religious_flaticon",
+        "blp:focus_resort_flaticon",
+        "blp:focus_trade_flaticon",
+        "blp:focus_urban_flaticon",
+        "blp:fonticon_damaged",
+        "blp:hud_turn-timer",
+        "blp:icon_razed",
+        "blp:icon_unrest",
+        "blp:reinforcementArrow",
+    ],
     tabIndex: -1
 });

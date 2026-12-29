@@ -268,5 +268,10 @@ Controls.define("bz-wonder-panel", {
     description: "Wonder Panel",
     classNames: ["bz-wonder-panel", "relative"],
     styles: [styles],
+    images: [
+        "blp:cPromo_level_circle_rad",
+        "blp:civ_sym_unknown",
+        "blp:hud_turn-timer",
+    ],
     tabIndex: -1
 });
