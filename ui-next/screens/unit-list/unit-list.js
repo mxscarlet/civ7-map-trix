@@ -885,7 +885,7 @@ const UnitListComponent = () => {
     const nciv = great.size + civilian.size + cultural.size + trade.size;
     if (nciv <= BZ_OPEN_ROWS && nciv != great.size && nciv != cultural.size && nciv != trade.size) {
       // only merge civilians if there are multiple types
-      // sections.LOC_UNIT_CLASS_CIVILIAN = merge(null, great, civilian, cultural, trade);
+      sections.LOC_UNIT_CLASS_CIVILIAN = merge(null, great, civilian, cultural, trade);
     }
     // collapse trade units (caravans and ships)
     collapse(sections.LOC_COMMERCE_TRADE_ROUTES_TITLE);
