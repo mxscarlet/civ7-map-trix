@@ -254,9 +254,8 @@ const UnitListModel = () => {
       if (index < 0 || !unit) return;
       setUnitListData("units", index, { bzSelected: data.selected });
     }
-    function bzUpdateArmy(data) {
-      console.warn(`TRIX UPDATE-ARMY ${JSON.stringify(data)}`);
-      // TODO
+    function bzUpdateArmy(_data) {
+      // TODO: is this necessary? army packing already seems to work
     }
     const events = [
       // More specific updates
